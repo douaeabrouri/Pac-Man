@@ -1,4 +1,4 @@
-from constants import ROW, COLOMN
+# from constants import ROW, COLOMN
 # import pygame
 
 # pygame.init()
@@ -16,10 +16,6 @@ from constants import ROW, COLOMN
 #     clock.tick(60)
 
 # pygame.quit()
-"""Minimal pygame demo: draw a wall-between-cells maze, pacgums and a player."""
-
-"""Maze only: walls between cells, with a closed '42' in the middle."""
-
 """Classic Pac-Man look: blue outlined walls, pink pacgums, 42 in the middle.
 
 The maze is stored as walls BETWEEN cells (A-Maze-ing style) and converted to
@@ -32,11 +28,24 @@ from dataclasses import dataclass
 
 import pygame
 
-ROW = 2050
-COLOMN = 1590
+ROW = 1590      # window width  (length of a row)
+COLOMN = 2050   # window height (length of a column)
 
-MAZE_W = 20
-MAZE_H = 17
+WIDTH = ROW
+HEIGHT = COLOMN
+
+TILE = 55  # wanted tile size in pixels (smaller = bigger maze)
+
+
+def _odd_tiles(pixels: int) -> int:
+    """Largest odd number of tiles that fits in `pixels`."""
+    n = pixels // TILE
+    return n if n % 2 == 1 else n - 1
+
+
+# Maze size in CELLS, derived so the maze fills the whole window
+MAZE_W = (_odd_tiles(WIDTH) - 1) // 2
+MAZE_H = (_odd_tiles(HEIGHT) - 1) // 2
 
 BLACK = (0, 0, 0)
 BLUE = (33, 33, 255)
@@ -207,9 +216,9 @@ def draw_maze(screen: pygame.Surface, maze: Maze) -> None:
     """Draw the whole maze centered in the window."""
     tiles = build_tiles(maze)
     th, tw = len(tiles), len(tiles[0])
-    size = min(COLOMN // tw, ROW // th)
-    ox = (COLOMN - size * tw) // 2
-    oy = (ROW - size * th) // 2
+    size = min(WIDTH // tw, HEIGHT // th)
+    ox = (WIDTH - size * tw) // 2
+    oy = (HEIGHT - size * th) // 2
     screen.fill(BLACK)
     draw_walls(screen, tiles, size, ox, oy)
     draw_42(screen, maze, size, ox, oy)
@@ -219,7 +228,7 @@ def draw_maze(screen: pygame.Surface, maze: Maze) -> None:
 def main() -> None:
     """Open the window and show the maze until closed."""
     pygame.init()
-    screen = pygame.display.set_mode((COLOMN, ROW))
+    screen = pygame.display.set_mode((WIDTH, HEIGHT))
     pygame.display.set_caption("Pac-Man")
     maze = generate_maze(MAZE_W, MAZE_H, seed=42)
     clock = pygame.time.Clock()
