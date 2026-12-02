@@ -1,4 +1,6 @@
 from enum import Enum
+from dataclasses import dataclass
+
 
 class Direction(Enum):
     RIGHT = (+1,0)
@@ -21,3 +23,7 @@ class Direction(Enum):
             return Direction.DOWN
         elif self == Direction.DOWN:
             return Direction.UP
+
+@dataclass
+class TileMaze:
+    

@@ -25,7 +25,6 @@ a tile grid (2w+1 x 2h+1) so walls can be drawn as thick outlined shapes.
 import random
 import sys
 from dataclasses import dataclass
-
 import pygame
 
 ROW = 1590      # window width  (length of a row)
@@ -165,7 +164,7 @@ def draw_walls(screen: pygame.Surface, tiles: list[list[bool]],
                     screen, color,
                     (px + inset, py + inset, size - 2 * inset,
                      size - 2 * inset), border_radius=rad)
-                if wall(x + 1, y):      # bridge to the right neighbour
+                if wall(x + 1, y):
                     pygame.draw.rect(
                         screen, color,
                         (px + size // 2, py + inset, size, size - 2 * inset))
@@ -222,7 +221,7 @@ def draw_maze(screen: pygame.Surface, maze: Maze) -> None:
     screen.fill(BLACK)
     draw_walls(screen, tiles, size, ox, oy)
     draw_42(screen, maze, size, ox, oy)
-    draw_pellets(screen, tiles, size, ox, oy)
+    # draw_pellets(screen, tiles, size, ox, oy)
 
 
 def main() -> None:
