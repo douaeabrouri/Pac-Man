@@ -8,9 +8,9 @@ class Position:
     row: int
     column: int
 
-    def move(self, Direction:"Direction"):
-        self.row += Direction.the_row_value()
-        self.column += Direction.the_column_value()
+    def move(self, direction: Direction):
+        self.row += direction.the_row_value()
+        print(self.row, direction)
         return self
 
     def distance_to(self, other: "Position") -> int:

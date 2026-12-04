@@ -1,27 +1,3 @@
-# from constants import ROW, COLOMN
-# import pygame
-
-# pygame.init()
-# screen = pygame.display.set_mode((ROW, COLOMN))
-# pygame.display.set_caption("Pac-Man")
-# clock = pygame.time.Clock()
-# running = True
-
-# while running:
-#     for event in pygame.event.get():
-#         if event.type == pygame.QUIT:
-#             running = False
-
-#     pygame.display.flip()
-#     clock.tick(60)
-
-# pygame.quit()
-"""Classic Pac-Man look: blue outlined walls, pink pacgums, 42 in the middle.
-
-The maze is stored as walls BETWEEN cells (A-Maze-ing style) and converted to
-a tile grid (2w+1 x 2h+1) so walls can be drawn as thick outlined shapes.
-"""
-
 import random
 import sys
 from dataclasses import dataclass
@@ -33,7 +9,7 @@ COLOMN = 2050   # window height (length of a column)
 WIDTH = ROW
 HEIGHT = COLOMN
 
-TILE = 55  # wanted tile size in pixels (smaller = bigger maze)
+TILE = 75  
 
 
 def _odd_tiles(pixels: int) -> int:
@@ -42,7 +18,6 @@ def _odd_tiles(pixels: int) -> int:
     return n if n % 2 == 1 else n - 1
 
 
-# Maze size in CELLS, derived so the maze fills the whole window
 MAZE_W = (_odd_tiles(WIDTH) - 1) // 2
 MAZE_H = (_odd_tiles(HEIGHT) - 1) // 2
 
@@ -221,29 +196,29 @@ def draw_maze(screen: pygame.Surface, maze: Maze) -> None:
     screen.fill(BLACK)
     draw_walls(screen, tiles, size, ox, oy)
     draw_42(screen, maze, size, ox, oy)
-    # draw_pellets(screen, tiles, size, ox, oy)
+    draw_pellets(screen, tiles, size, ox, oy)
 
 
-def main() -> None:
-    """Open the window and show the maze until closed."""
-    pygame.init()
-    screen = pygame.display.set_mode((WIDTH, HEIGHT))
-    pygame.display.set_caption("Pac-Man")
-    maze = generate_maze(MAZE_W, MAZE_H, seed=42)
-    clock = pygame.time.Clock()
-    running = True
-    while running:
-        for event in pygame.event.get():
-            if event.type == pygame.QUIT:
-                running = False
-            elif event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
-                running = False
-        draw_maze(screen, maze)
-        pygame.display.flip()
-        clock.tick(30)
-    pygame.quit()
-    sys.exit(0)
+# def main() -> None:
+#     """Open the window and show the maze until closed."""
+#     pygame.init()
+#     screen = pygame.display.set_mode((WIDTH, HEIGHT))
+#     pygame.display.set_caption("Pac-Man")
+#     maze = generate_maze(MAZE_W, MAZE_H, seed=42)
+#     clock = pygame.time.Clock()
+#     running = True
+#     while running:
+#         for event in pygame.event.get():
+#             if event.type == pygame.QUIT:
+#                 running = False
+#             elif event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
+#                 running = False
+#         draw_maze(screen, maze)
+#         pygame.display.flip()
+#         clock.tick(30)
+#     pygame.quit()
+#     sys.exit(0)
 
 
-if __name__ == "__main__":
-    main()
+# if __name__ == "__main__":
+#     main()
