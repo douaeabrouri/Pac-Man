@@ -2,44 +2,19 @@ import random
 import sys
 from dataclasses import dataclass
 import pygame
-
-ROW = 1590      # window width  (length of a row)
-COLOMN = 2050   # window height (length of a column)
-
-WIDTH = ROW
-HEIGHT = COLOMN
-
-TILE = 75  
-
-
+from constants import (
+    BLACK, PINK, PELLET,
+    WIDTH, HEIGHT, TILE, DIRS, OPPOSITE,
+    GLYPH_4, GLYPH_2
+)
 def _odd_tiles(pixels: int) -> int:
     """Largest odd number of tiles that fits in `pixels`."""
     n = pixels // TILE
     return n if n % 2 == 1 else n - 1
 
-
 MAZE_W = (_odd_tiles(WIDTH) - 1) // 2
 MAZE_H = (_odd_tiles(HEIGHT) - 1) // 2
 
-BLACK = (0, 0, 0)
-BLUE = (33, 33, 255)
-PELLET = (250, 185, 176)
-
-DIRS: dict[str, tuple[int, int]] = {
-    "N": (0, -1), "E": (1, 0), "S": (0, 1), "W": (-1, 0)
-}
-OPPOSITE = {"N": "S", "S": "N", "E": "W", "W": "E"}
-
-GLYPH_4 = ["X.X",
-           "X.X",
-           "XXX",
-           "..X",
-           "..X"]
-GLYPH_2 = ["XXX",
-           "..X",
-           "XXX",
-           "X..",
-           "XXX"]
 
 
 @dataclass
@@ -120,7 +95,7 @@ def build_tiles(maze: Maze) -> list[list[bool]]:
 
 def draw_walls(screen: pygame.Surface, tiles: list[list[bool]],
                size: int, ox: int, oy: int) -> None:
-    """Draw wall tiles as blue outlined shapes (blue pass, then black pass)."""
+    """Draw wall tiles as PINK outlined shapes (PINK pass, then black pass)."""
     th, tw = len(tiles), len(tiles[0])
     t = max(2, size // 10)          # outline thickness
     r = size // 3                   # corner radius
@@ -128,7 +103,7 @@ def draw_walls(screen: pygame.Surface, tiles: list[list[bool]],
     def wall(x: int, y: int) -> bool:
         return 0 <= x < tw and 0 <= y < th and tiles[y][x]
 
-    for inset, color in ((0, BLUE), (t, BLACK)):
+    for inset, color in ((0, PINK), (t, BLACK)):
         rad = max(0, r - inset)
         for y in range(th):
             for x in range(tw):
@@ -177,13 +152,13 @@ def draw_pellets(screen: pygame.Surface, tiles: list[list[bool]],
 
 def draw_42(screen: pygame.Surface, maze: Maze,
             size: int, ox: int, oy: int) -> None:
-    """Fill the '42' cells solid blue so the number is easy to read."""
+    """Fill the '42' cells solid PINK so the number is easy to read."""
     half = size // 2
     for x, y in maze.blocked:
         rect = pygame.Rect(ox + (2 * x + 1) * size - half,
                            oy + (2 * y + 1) * size - half,
                            2 * size, 2 * size)
-        pygame.draw.rect(screen, BLUE, rect)
+        pygame.draw.rect(screen, PINK, rect)
 
 
 def draw_maze(screen: pygame.Surface, maze: Maze) -> None:

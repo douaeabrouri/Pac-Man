@@ -20,4 +20,3 @@ class Player:
 
     def set_direction(self, direction: Direction):
         self.next_direction = direction
-        print(f"next_direction: {self.next_direction}")

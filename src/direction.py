@@ -36,7 +36,6 @@ class TileMaze:
     def is_wall(self, position: "Position") -> bool:
         if not self.is_bounds(position):
             return True
-
         return self.tiles[position.row][position.column]
 
     def can_i_move(
@@ -45,8 +44,6 @@ class TileMaze:
         direction: Direction
     ) -> bool:
         next_position = position.move(direction)
-
         if not self.is_bounds(next_position):
             return False
-
         return not self.is_wall(next_position)
