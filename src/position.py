@@ -2,16 +2,19 @@ from .direction import Direction
 from dataclasses import dataclass
 
 
-@dataclass
 class Position:
 
-    row: int
-    column: int
+    def __init__(self, row: int, column: int) -> None:
+        self.row: int = row
+        self.column: int = column
 
     def move(self, direction: Direction):
-        self.row += direction.the_row_value()
-        print(self.row, direction)
-        return self
+        row_change, column_change = direction.value
+
+        return Position(
+            self.row + row_change,
+            self.column + column_change
+        )
 
     def distance_to(self, other: "Position") -> int:
         row_difference = abs(self.row - other.row)
