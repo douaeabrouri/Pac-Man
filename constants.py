@@ -1,7 +1,9 @@
+from src.direction import Direction
+
 ROW = 1590
 COLOMN = 2050
 BLACK = (0, 0, 0)
-PINK = (255, 182, 193)
+PINK = (20, 52, 164)
 PELLET = (250, 185, 176)
 WIDTH = ROW
 HEIGHT = COLOMN
@@ -23,3 +25,23 @@ GLYPH_2 = ["XXX",
            "XXX",
            "X..",
            "XXX"]
+
+
+GAMES_FRAMES = {
+    "pacman": [
+        "pacman/1.png",  "pacman/3.png",
+        "pacman/5.png", "pacman/6.png",
+    ],
+    "pacman_destroy": [
+        "pacman-destroy/1.png", "pacman-destroy/2.png",
+        "pacman-destroy/3.png", "pacman-destroy/4.png",
+        "pacman-destroy/5.png", "pacman-destroy/6.png",
+    ],
+    "red_ghost": {
+        Direction.DOWN:  ["red_ghost/down1.png",  "red_ghost/down2.png"],
+        Direction.LEFT:  ["red_ghost/left1.png",  "red_ghost/left2.png"],
+        Direction.RIGHT: ["red_ghost/right1.png", "red_ghost/right2.png"],
+        Direction.UP:    ["red_ghost/up1.png",    "red_ghost/up2.png"],
+    },
+    
+}

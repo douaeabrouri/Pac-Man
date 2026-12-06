@@ -3,26 +3,13 @@ from src.position import Position
 from draw import generate_maze, build_tiles, draw_maze, MAZE_H, MAZE_W
 from src.ghosts import Blinky
 import sys
-from constants import WIDTH, HEIGHT
+from constants import WIDTH, HEIGHT, GAMES_FRAMES
 from  src.player import Player
 import pygame
 from pathlib import Path
 
 BASE = Path(__file__).parent
 FRAMES_DIR = BASE / "src" / "assets" / "characters"
-
-GAMES_FRAMES = {
-    "pacman": [
-        "pacman/1.png",  "pacman/3.png",
-        "pacman/5.png", "pacman/6.png",
-    ],
-    "red_ghost": [
-        "red_ghost/down1.png", "red_ghost/down2.png",
-        "red_ghost/left1.png", "red_ghost/left2.png",
-        "red_ghost/right1.png", "red_ghost/right2.png",
-        "red_ghost/up1.png", "red_ghost/up2.png",
-    ],
-}
 
 keys = {
     pygame.K_UP: Direction.UP,
@@ -33,7 +20,13 @@ keys = {
 
 ANGLE = {Direction.RIGHT: 0, Direction.UP: 90 , Direction.DOWN: 270}
 ANIM_MS = 100
-GHOST_MS = 200
+GHOST_MS = 350
+
+def lerp_pixel(prev: Position, now: Position, progress: float,
+               ox: int, oy: int, size: int) -> tuple[int, int]:
+    col = prev.column + (now.column - prev.column) * progress
+    row = prev.row + (now.row - prev.row) * progress
+    return int(ox + col * size), int(oy + row * size)
 
 def main():
     pygame.init()
@@ -53,11 +46,19 @@ def main():
             pygame.image.load(FRAMES_DIR/path).convert_alpha(), (size, size))
         for path in GAMES_FRAMES["pacman"]
     ]
-    blinky_images = [
+    player_destroy_images = [
         pygame.transform.scale(
             pygame.image.load(FRAMES_DIR/path).convert_alpha(), (size, size))
-        for path in GAMES_FRAMES["red_ghost"]
+        for path in GAMES_FRAMES["pacman_destroy"]
     ]
+    blinky_images = {
+        direction: [
+            pygame.transform.scale(
+                pygame.image.load(FRAMES_DIR / path).convert_alpha(), (size, size))
+            for path in paths
+        ]
+        for direction, paths in GAMES_FRAMES["red_ghost"].items()
+    }
 
     player = Player(Position(11, 9))
     blinky = Blinky(Position(1, 1), corner=Position(1, 1))
@@ -66,6 +67,11 @@ def main():
     ghost_timer = 0
     current_frame = 0
     ghost_frame = 0
+    progress = 0
+    player_progress = 0
+    # player_dead_timer = 0
+    ghost_prev = blinky.position
+    player_prev = player.position
     running = True
     while running:
         
@@ -83,19 +89,31 @@ def main():
                 player.set_direction(key)
                 player.step(tile_maze)
 
+        # if blinky.position.distance_to(player.position) <= 1:
+        #     player_dead_timer += dt
+        #     if player_dead_timer >= ANIM_MS:
+        #         player_dead_timer -= ANIM_MS
+        #         current_frame = (current_frame + 1) % len(player_destroy_images)
+        #     image_dead = player_destroy_images[current_frame]
+        #     screen.blit(image_dead, (ox, oy))
+        #     break
+        # else:
         player_timer += dt
         if player_timer >= ANIM_MS:
             player_timer -= ANIM_MS
+            player_prev = player.position
             current_frame = (current_frame + 1) % len(player_images)
         image = player_images[current_frame]
+        progress = player_timer / ANIM_MS
         
         ghost_timer += dt
         if ghost_timer >= GHOST_MS:
             ghost_timer -= GHOST_MS
+            ghost_prev = blinky.position 
             blinky.step(tile_maze, player)
-            ghost_frame = (ghost_frame + 1) % len(blinky_images)
-        blinky_image = blinky_images[ghost_frame]
-
+            ghost_frame = (ghost_frame + 1) % len(blinky_images[blinky.direction])
+        blinky_image = blinky_images[blinky.direction][ghost_frame]
+        progress = ghost_timer / GHOST_MS
                     
         if player.direction == Direction.LEFT:
             image = pygame.transform.flip(image, True, False)
@@ -105,12 +123,8 @@ def main():
                 ANGLE[player.direction]
             )
         draw_maze(screen, maze)
-        px = ox + player.position.column * size
-        py = oy + player.position.row * size
-        gx = ox + blinky.position.column * size
-        gy = oy + blinky.position.row * size
-        screen.blit(image, (px, py))
-        screen.blit(blinky_image, (gx, gy))
+        screen.blit(image, lerp_pixel(player_prev, player.position, (player_timer / ANIM_MS), ox, oy, size))
+        screen.blit(blinky_image, lerp_pixel(ghost_prev, blinky.position, (ghost_timer / GHOST_MS), ox, oy, size))
         pygame.display.flip()
     pygame.quit()
     sys.exit(0)

@@ -89,6 +89,8 @@ class Blinky(Ghost):
                 self.direction = d
                 break
             # TODO: No reversing	Can I turn around?
-
         self.position = next_cell
 
+
+class Pinky:
+    pass
