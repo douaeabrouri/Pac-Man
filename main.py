@@ -1,6 +1,7 @@
 from src.direction import Direction, TileMaze
 from src.position import Position
 from draw import generate_maze, build_tiles, draw_maze, MAZE_H, MAZE_W
+from src.ghosts import Blinky
 import sys
 from constants import WIDTH, HEIGHT
 from  src.player import Player
@@ -15,10 +16,12 @@ GAMES_FRAMES = {
         "pacman/1.png",  "pacman/3.png",
         "pacman/5.png", "pacman/6.png",
     ],
-    "RED_GHOST": [
-        
-    ]
-
+    "red_ghost": [
+        "red_ghost/down1.png", "red_ghost/down2.png",
+        "red_ghost/left1.png", "red_ghost/left2.png",
+        "red_ghost/right1.png", "red_ghost/right2.png",
+        "red_ghost/up1.png", "red_ghost/up2.png",
+    ],
 }
 
 keys = {
@@ -30,6 +33,7 @@ keys = {
 
 ANGLE = {Direction.RIGHT: 0, Direction.UP: 90 , Direction.DOWN: 270}
 ANIM_MS = 100
+GHOST_MS = 200
 
 def main():
     pygame.init()
@@ -39,7 +43,6 @@ def main():
     maze = generate_maze(MAZE_W, MAZE_H, seed=42)
     tiles = build_tiles(maze)
     tile_maze = TileMaze(tiles)
-    print(f"Tile maze = {tile_maze.tiles}")
     th, tw = len(tiles), len(tiles[0])
     size = min(WIDTH // tw, HEIGHT // th)
     ox = (WIDTH - size * tw) // 2
@@ -50,11 +53,19 @@ def main():
             pygame.image.load(FRAMES_DIR/path).convert_alpha(), (size, size))
         for path in GAMES_FRAMES["pacman"]
     ]
-    player = Player(Position(11, 9))
+    blinky_images = [
+        pygame.transform.scale(
+            pygame.image.load(FRAMES_DIR/path).convert_alpha(), (size, size))
+        for path in GAMES_FRAMES["red_ghost"]
+    ]
 
-    animation_timer = 0
-    step_timer = 0
+    player = Player(Position(11, 9))
+    blinky = Blinky(Position(1, 1), corner=Position(1, 1))
+
+    player_timer = 0
+    ghost_timer = 0
     current_frame = 0
+    ghost_frame = 0
     running = True
     while running:
         
@@ -72,12 +83,20 @@ def main():
                 player.set_direction(key)
                 player.step(tile_maze)
 
-        animation_timer += dt
-        if animation_timer >= ANIM_MS:
-            animation_timer -= ANIM_MS
+        player_timer += dt
+        if player_timer >= ANIM_MS:
+            player_timer -= ANIM_MS
             current_frame = (current_frame + 1) % len(player_images)
-                    
         image = player_images[current_frame]
+        
+        ghost_timer += dt
+        if ghost_timer >= GHOST_MS:
+            ghost_timer -= GHOST_MS
+            blinky.step(tile_maze, player)
+            ghost_frame = (ghost_frame + 1) % len(blinky_images)
+        blinky_image = blinky_images[ghost_frame]
+
+                    
         if player.direction == Direction.LEFT:
             image = pygame.transform.flip(image, True, False)
         elif player.direction is not None:
@@ -88,10 +107,12 @@ def main():
         draw_maze(screen, maze)
         px = ox + player.position.column * size
         py = oy + player.position.row * size
+        gx = ox + blinky.position.column * size
+        gy = oy + blinky.position.row * size
         screen.blit(image, (px, py))
+        screen.blit(blinky_image, (gx, gy))
         pygame.display.flip()
     pygame.quit()
     sys.exit(0)
-
 
 main()

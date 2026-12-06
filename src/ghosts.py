@@ -1,39 +1,94 @@
 from .position import Position
-from .direction import Direfction
-from collections  import queue
+from .direction import Direction, TileMaze
+from .player import Player
+from collections  import deque
+from enum import Enum
+
+class GhostState(Enum):
+    NORMAL = "normal"
+    EDIBLE = "edible"
+    EATEN = "eaten"
+
+class Ghost:
+    def __init__(self, start_position: Position, corner: Position):
+        self.start_position = start_position
+        self.position = start_position
+        self.corner = corner
+        self.direction = Direction.LEFT
+        self.state = GhostState.NORMAL
 
 
-class Ghosts:
-    def  __init__(self. position, direction):
-        self.positio = position
-        self.direction = direction
+class Blinky(Ghost):
+    # TODO: Did I touch the player?
 
+    def __init__(self, start_position: Position, corner: Position) -> None:
+        super().__init__(start_position, corner)
 
-
-class Blinky(Chosts):
-
-    def next_step(nighbor, visited) -> bool:
-        if neighbor in visited
-           return False
-        return True
-
+    def get_target(self, Maze,  player: Player):
     
-    def BFS(self, goal: Position, start: Psition) -> list[Position]:
-        neighbor: tuple(Position)   # it should be the next direction
-        visited: set[Position]
-        q: queue
+        if self.state == GhostState.EATEN:
+            return self.start_position
+        if self.state == GhostState.EDIBLE:
+            return self.get_flee_target(player, self.maze)
+        return player.position
 
-        pacgirl_alive = True
-        my_path = start
-        while(!pacgirl_alive):
-            if the_goal != my_path:
-                if not next_step(neighbor, visited)
-                    # I should change the neighbor
-                else
-                    q.append(my_path)
-                    visited.append(my_path)
-                    my_path = neighbor
-            
+    def corners(self) -> list[Position]:
+        last_row = self.rows - 2
+        last_col = self.columns - 2
+        return [Position(1, 1), Position(1, last_col),
+                Position(last_row, 1), Position(last_row, last_col)]
+
+    def get_flee_target(self, player, maze):
+        
+        best = None
+        best_corner = -1
+        for corner in maze.corners():
+            d = corner.distance.to(player.position)
+            if d > best_corner:
+               best_corner = d
+               best = corner
+            else:
+                continue
+        return best
 
 
+    def bfs(self, maze: TileMaze, start: Position, goal: Position):
+        came_from: dict[Position, Position] = {}
+        visited: set[Position] = {start}
+        queue = deque([start])
+        while queue:
+            current = queue.popleft()
+            if current == goal:
+                path = []
+                cell = goal
+                while(cell != start):
+                    path.append(cell)
+                    cell = came_from[cell]
+                path.reverse()
+                return path
+            for direction in Direction:
+                if not maze.can_i_move(current, direction):
+                    continue
+                neighbour = current.move(direction)
+                if neighbour in visited:
+                    continue
+                visited.add(neighbour)
+                came_from[neighbour] = current
+                queue.append(neighbour)
+        return None
+
+
+    def step(self, maze: TileMaze, player: Player) -> None:
+        goal = self.get_target(maze, player)
+        path = self.bfs(maze, self.position, goal)
+        if not path:
+            return
+        next_cell = path[0]
+        for d in Direction:
+            if self.position.move(d) == next_cell:
+                self.direction = d
+                break
+            # TODO: No reversing	Can I turn around?
+
+        self.position = next_cell
 

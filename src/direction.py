@@ -43,6 +43,7 @@ class TileMaze:
         position: "Position",
         direction: Direction
     ) -> bool:
+        print(position, direction)
         next_position = position.move(direction)
         if not self.is_bounds(next_position):
             return False

@@ -197,3 +197,4 @@ def draw_maze(screen: pygame.Surface, maze: Maze) -> None:
 
 # if __name__ == "__main__":
 #     main()
+  
