@@ -103,13 +103,14 @@ def main():
             player_timer -= ANIM_MS
             player_prev = player.position
             current_frame = (current_frame + 1) % len(player_images)
+            progress = player_timer / ANIM_MS
         image = player_images[current_frame]
-        progress = player_timer / ANIM_MS
         
         ghost_timer += dt
         if ghost_timer >= GHOST_MS:
             ghost_timer -= GHOST_MS
-            ghost_prev = blinky.position 
+            ghost_prev = blinky.position
+                # break
             blinky.step(tile_maze, player)
             ghost_frame = (ghost_frame + 1) % len(blinky_images[blinky.direction])
         blinky_image = blinky_images[blinky.direction][ghost_frame]
