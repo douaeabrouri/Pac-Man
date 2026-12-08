@@ -1,13 +1,13 @@
 from src.direction import Direction
 
-ROW = 800
-COLOMN = 600
+ROW = 1590
+COLOMN = 2050
 BLACK = (0, 0, 0)
 PINK = (20, 52, 164)
 PELLET = (250, 185, 176)
 WIDTH = ROW
 HEIGHT = COLOMN
-TILE = 40
+TILE = 75
 
 DIRS: dict[str, tuple[int, int]] = {
     "N": (0, -1), "E": (1, 0), "S": (0, 1), "W": (-1, 0)
@@ -48,5 +48,17 @@ GAMES_FRAMES = {
         Direction.LEFT:  ["pink_ghost/left1.png",  "pink_ghost/left2.png"],
         Direction.RIGHT: ["pink_ghost/right1.png", "pink_ghost/right2.png"],
         Direction.UP:    ["pink_ghost/up1.png",    "pink_ghost/up2.png"],
+    },
+    "blue_ghost": {
+        Direction.DOWN:  ["blue_ghost/down1.png",  "blue_ghost/down2.png"],
+        Direction.LEFT:  ["blue_ghost/left1.png",  "blue_ghost/left2.png"],
+        Direction.RIGHT: ["blue_ghost/right1.png", "blue_ghost/right2.png"],
+        Direction.UP:    ["blue_ghost/up1.png",    "blue_ghost/up2.png"],  
+    },
+    "orange_ghost": {
+        Direction.DOWN:  ["orange_ghost/down1.png",  "orange_ghost/down2.png"],
+        Direction.LEFT:  ["orange_ghost/left1.png",  "orange_ghost/left2.png"],
+        Direction.RIGHT: ["orange_ghost/right1.png", "orange_ghost/right2.png"],
+        Direction.UP:    ["orange_ghost/up1.png",    "orange_ghost/up2.png"],          
     },
 }

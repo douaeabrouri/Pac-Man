@@ -13,6 +13,8 @@ class Position:
 
 
     def move(self, direction: Direction):
+        if hasattr(direction, "value") == False:
+            return
         row_change, column_change = direction.value
 
         return Position(

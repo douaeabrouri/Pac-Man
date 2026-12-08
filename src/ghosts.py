@@ -91,23 +91,16 @@ class Pinky(Ghost):
     def __init__(self, start_position: Position, corner: Position) -> None:
         super().__init__(start_position, corner)
 
-    #TODO  i should use the bfs
-    #TODO if player dosn´t move the atrget will be his position
-    # other the position will be the 4 cell far way from the player
-
     def get_target(self, maze: TileMaze,  player: Player):
-        direction = player.position
+        direction = player.direction
         if direction is None:
            return player.position
         for n in range(4, 0, -1):
             target = player.position
             for _ in range(n):
-                # print(direction)
                 target = target.move(direction)
-                print(f"target: {target}")
-                print("hey")
-                if not maze.can_i_mov(self.position, target):
-                    return target
+            if not maze.is_wall(target):
+                return target
         return player.position
 
     def step(self, maze: TileMaze, player: Player):
@@ -121,4 +114,13 @@ class Pinky(Ghost):
                 self.direction = d
                 break
         self.position = next_cell
-    
+
+
+class Inky(Ghost):
+    #position(19, 1)
+    pass
+
+
+class Clyde(Ghost):
+    #position(25, 19)
+    pass

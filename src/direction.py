@@ -28,6 +28,8 @@ class TileMaze:
         self.columns = len(tiles[0])
 
     def is_bounds(self, position: "Position") -> bool:
+        if hasattr(position, "row") == False:
+            return
         return (
             0 <= position.row < self.rows
             and 0 <= position.column < self.columns

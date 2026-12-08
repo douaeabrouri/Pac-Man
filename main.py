@@ -1,7 +1,7 @@
 from src.direction import Direction, TileMaze
 from src.position import Position
 from draw import generate_maze, build_tiles, draw_maze, MAZE_H, MAZE_W
-from src.ghosts import Blinky, Pinky
+from src.ghosts import Blinky, Pinky, Inky, Clyde
 import sys
 from constants import WIDTH, HEIGHT, GAMES_FRAMES
 from  src.player import Player
@@ -67,18 +67,35 @@ def main():
         ]
         for direction, paths in GAMES_FRAMES["pink_ghost"].items()
     }
+    inky_images = {
+        direction: [
+            pygame.transform.scale(
+                pygame.image.load(FRAMES_DIR / path).convert_alpha(), (size, size))
+            for path in paths
+        ]
+        for direction, paths in GAMES_FRAMES["blue_ghost"].items()
+    }
+    clyde_images = {
+        direction: [
+            pygame.transform.scale(
+                pygame.image.load(FRAMES_DIR / path).convert_alpha(), (size, size))
+            for path in paths
+        ]
+        for direction, paths in GAMES_FRAMES["orange_ghost"].items()
+    }
+
 
     player = Player(Position(11, 9))
     blinky = Blinky(Position(1, 1), corner=Position(1, 1))
     pinky = Pinky(Position(1, 17), corner=Position(1, 17))
+    inky = Inky(Position(19, 1), corner=Position(19, 1))
+    clyde = Clyde(Position(25, 19), corner=Position(25, 19))
 
     player_timer = 0
     ghost_timer = 0
     current_frame = 0
     red_ghost_frame = 0
     pink_ghost_frame = 0
-    progress = 0
-    player_progress = 0
     # player_dead_timer = 0
     red_ghost_prev = blinky.position
     pink_ghost_prev = pinky.position
@@ -113,7 +130,6 @@ def main():
             player_timer -= ANIM_MS
             player_prev = player.position
             current_frame = (current_frame + 1) % len(player_images)
-            progress = player_timer / ANIM_MS
         image = player_images[current_frame]
         
         ghost_timer += dt
@@ -130,7 +146,6 @@ def main():
 
         blinky_image = blinky_images[blinky.direction][red_ghost_frame]
         pinky_image = pinky_images[pinky.direction][pink_ghost_frame]
-        progress = ghost_timer / GHOST_MS
                     
         if player.direction == Direction.LEFT:
             image = pygame.transform.flip(image, True, False)
