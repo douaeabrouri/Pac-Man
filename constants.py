@@ -1,13 +1,13 @@
 from src.direction import Direction
 
-ROW = 1590
-COLOMN = 2050
+ROW = 800
+COLOMN = 600
 BLACK = (0, 0, 0)
 PINK = (20, 52, 164)
 PELLET = (250, 185, 176)
 WIDTH = ROW
 HEIGHT = COLOMN
-TILE = 75
+TILE = 40
 
 DIRS: dict[str, tuple[int, int]] = {
     "N": (0, -1), "E": (1, 0), "S": (0, 1), "W": (-1, 0)

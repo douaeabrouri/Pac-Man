@@ -95,12 +95,19 @@ class Pinky(Ghost):
     #TODO if player dosn´t move the atrget will be his position
     # other the position will be the 4 cell far way from the player
 
-    def get_target(self, Maze,  player: Player):
-    
-        if self.state == GhostState.EATEN:
-            return self.start_position
-        if self.state == GhostState.EDIBLE:
-            return self.get_flee_target(player, self.maze)
+    def get_target(self, maze: TileMaze,  player: Player):
+        direction = player.position
+        if direction is None:
+           return player.position
+        for n in range(4, 0, -1):
+            target = player.position
+            for _ in range(n):
+                # print(direction)
+                target = target.move(direction)
+                print(f"target: {target}")
+                print("hey")
+                if not maze.can_i_mov(self.position, target):
+                    return target
         return player.position
 
     def step(self, maze: TileMaze, player: Player):
@@ -108,5 +115,10 @@ class Pinky(Ghost):
         path = bfs(maze, self.position, goal)
         if not path:
             return 
-        
+        next_cell = path[0]
+        for d in Direction:
+            if self.position.move(d) == next_cell:
+                self.direction = d
+                break
+        self.position = next_cell
     

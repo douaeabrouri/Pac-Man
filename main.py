@@ -1,7 +1,7 @@
 from src.direction import Direction, TileMaze
 from src.position import Position
 from draw import generate_maze, build_tiles, draw_maze, MAZE_H, MAZE_W
-from src.ghosts import Blinky
+from src.ghosts import Blinky, Pinky
 import sys
 from constants import WIDTH, HEIGHT, GAMES_FRAMES
 from  src.player import Player
@@ -46,11 +46,11 @@ def main():
             pygame.image.load(FRAMES_DIR/path).convert_alpha(), (size, size))
         for path in GAMES_FRAMES["pacman"]
     ]
-    player_destroy_images = [
-        pygame.transform.scale(
-            pygame.image.load(FRAMES_DIR/path).convert_alpha(), (size, size))
-        for path in GAMES_FRAMES["pacman_destroy"]
-    ]
+    # player_destroy_images = [
+    #     pygame.transform.scale(
+    #         pygame.image.load(FRAMES_DIR/path).convert_alpha(), (size, size))
+    #     for path in GAMES_FRAMES["pacman_destroy"]
+    # ]
     blinky_images = {
         direction: [
             pygame.transform.scale(
@@ -59,22 +59,32 @@ def main():
         ]
         for direction, paths in GAMES_FRAMES["red_ghost"].items()
     }
+    pinky_images = {
+        direction: [
+            pygame.transform.scale(
+                pygame.image.load(FRAMES_DIR / path).convert_alpha(), (size, size))
+            for path in paths
+        ]
+        for direction, paths in GAMES_FRAMES["pink_ghost"].items()
+    }
 
     player = Player(Position(11, 9))
     blinky = Blinky(Position(1, 1), corner=Position(1, 1))
+    pinky = Pinky(Position(1, 17), corner=Position(1, 17))
 
     player_timer = 0
     ghost_timer = 0
     current_frame = 0
-    ghost_frame = 0
+    red_ghost_frame = 0
+    pink_ghost_frame = 0
     progress = 0
     player_progress = 0
     # player_dead_timer = 0
-    ghost_prev = blinky.position
+    red_ghost_prev = blinky.position
+    pink_ghost_prev = pinky.position
     player_prev = player.position
     running = True
     while running:
-        
         dt = clock.tick(30)
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
@@ -109,11 +119,17 @@ def main():
         ghost_timer += dt
         if ghost_timer >= GHOST_MS:
             ghost_timer -= GHOST_MS
-            ghost_prev = blinky.position
+            red_ghost_prev = blinky.position
+            pink_ghost_prev = pinky.position
+            
                 # break
             blinky.step(tile_maze, player)
-            ghost_frame = (ghost_frame + 1) % len(blinky_images[blinky.direction])
-        blinky_image = blinky_images[blinky.direction][ghost_frame]
+            pinky.step(tile_maze, player)
+            red_ghost_frame = (red_ghost_frame + 1) % len(blinky_images[blinky.direction])
+            pink_ghost_frame = (pink_ghost_frame + 1) % len(pinky_images[pinky.direction])
+
+        blinky_image = blinky_images[blinky.direction][red_ghost_frame]
+        pinky_image = pinky_images[pinky.direction][pink_ghost_frame]
         progress = ghost_timer / GHOST_MS
                     
         if player.direction == Direction.LEFT:
@@ -125,7 +141,8 @@ def main():
             )
         draw_maze(screen, maze)
         screen.blit(image, lerp_pixel(player_prev, player.position, (player_timer / ANIM_MS), ox, oy, size))
-        screen.blit(blinky_image, lerp_pixel(ghost_prev, blinky.position, (ghost_timer / GHOST_MS), ox, oy, size))
+        screen.blit(blinky_image, lerp_pixel(red_ghost_prev, blinky.position, (ghost_timer / GHOST_MS), ox, oy, size))
+        screen.blit(pinky_image, lerp_pixel(pink_ghost_prev, pinky.position, (ghost_timer / GHOST_MS), ox, oy, size))
         pygame.display.flip()
     pygame.quit()
     sys.exit(0)

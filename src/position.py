@@ -20,7 +20,6 @@ class Position:
             self.column + column_change
         )
 
-
     def distance_to(self, other: "Position") -> int:
         row_difference = abs(self.row - other.row)
         column_difference = abs(self.column - other.column)
