@@ -43,37 +43,26 @@ class Ghost:
         self.direction = Direction.LEFT
         self.state = GhostState.NORMAL
 
+    def get_chase_target(self, maze: TileMaze, player: Player) -> Position:
+        raise NotImplementedError
 
-class Blinky(Ghost):
-    def __init__(self, start_position: Position, corner: Position) -> None:
-        super().__init__(start_position, corner)
+    def get_flee_target(self, maze: TileMaze, player: Player) -> Position:
+        best = None
+        best_distance = -1
+        for corner in maze.corners():
+            d = corner.distance_to(player.position)
+            if d > best_distance:
+                best_distance = d
+                best = corner
+        return best
 
-    def get_target(self, Maze,  player: Player):
-    
+
+    def get_target(self, maze: TileMaze, player: Player) -> Position:
         if self.state == GhostState.EATEN:
             return self.start_position
         if self.state == GhostState.EDIBLE:
-            return self.get_flee_target(player, self.maze)
-        return player.position
-
-    def corners(self) -> list[Position]:
-        last_row = self.rows - 2
-        last_col = self.columns - 2
-        return [Position(1, 1), Position(1, last_col),
-                Position(last_row, 1), Position(last_row, last_col)]
-
-    def get_flee_target(self, player, maze):
-        
-        best = None
-        best_corner = -1
-        for corner in maze.corners():
-            d = corner.distance.to(player.position)
-            if d > best_corner:
-               best_corner = d
-               best = corner
-            else:
-                continue
-        return best
+            return self.get_flee_target(maze, player)
+        return self.get_chase_target(maze, player)
 
     def step(self, maze: TileMaze, player: Player) -> None:
         goal = self.get_target(maze, player)
@@ -87,40 +76,37 @@ class Blinky(Ghost):
                 break
         self.position = next_cell
 
-class Pinky(Ghost):
-    def __init__(self, start_position: Position, corner: Position) -> None:
-        super().__init__(start_position, corner)
 
-    def get_target(self, maze: TileMaze,  player: Player):
-        direction = player.direction
-        if direction is None:
-           return player.position
-        for n in range(4, 0, -1):
+
+class Blinky(Ghost):
+    def get_chase_target(self, maze, player):
+        return player.position
+
+class Pinky(Ghost):
+    AHEAD = 4
+
+    def get_chase_target(self, maze, player):
+        if self.position.distance_to(player.position) <= self.AHEAD:
+            return player.position
+        if player.direction is None:
+            return player.position
+        for n in range(self.AHEAD, 0, -1):
             target = player.position
             for _ in range(n):
-                target = target.move(direction)
+                target = target.move(player.direction)
             if not maze.is_wall(target):
                 return target
         return player.position
 
-    def step(self, maze: TileMaze, player: Player):
-        goal = self.get_target(maze, player)
-        path = bfs(maze, self.position, goal)
-        if not path:
-            return 
-        next_cell = path[0]
-        for d in Direction:
-            if self.position.move(d) == next_cell:
-                self.direction = d
-                break
-        self.position = next_cell
-
-
-class Inky(Ghost):
-    #position(19, 1)
-    pass
-
 
 class Clyde(Ghost):
-    #position(25, 19)
-    pass
+    SHY_AHEAD = 8
+
+    def get_chase_target(self, maze, player):
+        if self.position.distance_to(player.position) > self.SHY_AHEAD:
+            return player.position
+        return self.corner
+
+class Inky(Ghost):
+    def get_chase_target(self, maze, player):
+        return player.position 

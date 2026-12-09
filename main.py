@@ -88,19 +88,24 @@ def main():
     player = Player(Position(11, 9))
     blinky = Blinky(Position(1, 1), corner=Position(1, 1))
     pinky = Pinky(Position(1, 17), corner=Position(1, 17))
-    inky = Inky(Position(19, 1), corner=Position(19, 1))
+    inky = Inky(Position(25, 1), corner=Position(25, 1))
     clyde = Clyde(Position(25, 19), corner=Position(25, 19))
-
+    ghosts = [blinky, pinky, inky,clyde]
+    ghost_images = {
+        blinky: blinky_images,
+        pinky: pinky_images,
+        inky: inky_images,
+        clyde: clyde_images,
+    }
     player_timer = 0
     ghost_timer = 0
     current_frame = 0
-    red_ghost_frame = 0
-    pink_ghost_frame = 0
     # player_dead_timer = 0
-    red_ghost_prev = blinky.position
-    pink_ghost_prev = pinky.position
+    ghost_prev = {g:g.position for g in ghosts}
+    ghost_frame = {g: 0 for g in ghosts}
     player_prev = player.position
     running = True
+    paused = False
     while running:
         dt = clock.tick(30)
         for event in pygame.event.get():
@@ -110,55 +115,44 @@ def main():
                 if event.key == pygame.K_ESCAPE:
                     running = False
                     break
+                if event.key == pygame.K_SPACE:
+                    paused = not paused
+                    continue
                 key = keys.get(event.key, None)
                 if key == None :
                     continue 
                 player.set_direction(key)
                 player.step(tile_maze)
-
-        # if blinky.position.distance_to(player.position) <= 1:
-        #     player_dead_timer += dt
-        #     if player_dead_timer >= ANIM_MS:
-        #         player_dead_timer -= ANIM_MS
-        #         current_frame = (current_frame + 1) % len(player_destroy_images)
-        #     image_dead = player_destroy_images[current_frame]
-        #     screen.blit(image_dead, (ox, oy))
-        #     break
-        # else:
-        player_timer += dt
-        if player_timer >= ANIM_MS:
-            player_timer -= ANIM_MS
-            player_prev = player.position
-            current_frame = (current_frame + 1) % len(player_images)
-        image = player_images[current_frame]
-        
-        ghost_timer += dt
-        if ghost_timer >= GHOST_MS:
-            ghost_timer -= GHOST_MS
-            red_ghost_prev = blinky.position
-            pink_ghost_prev = pinky.position
+        if not paused:
+            player_timer += dt
+            if player_timer >= ANIM_MS:
+                player_timer -= ANIM_MS
+                player_prev = player.position
+                current_frame = (current_frame + 1) % len(player_images)
+            image = player_images[current_frame]
             
-                # break
-            blinky.step(tile_maze, player)
-            pinky.step(tile_maze, player)
-            red_ghost_frame = (red_ghost_frame + 1) % len(blinky_images[blinky.direction])
-            pink_ghost_frame = (pink_ghost_frame + 1) % len(pinky_images[pinky.direction])
-
-        blinky_image = blinky_images[blinky.direction][red_ghost_frame]
-        pinky_image = pinky_images[pinky.direction][pink_ghost_frame]
-                    
-        if player.direction == Direction.LEFT:
-            image = pygame.transform.flip(image, True, False)
-        elif player.direction is not None:
-            image = pygame.transform.rotate(
-                image,
-                ANGLE[player.direction]
-            )
-        draw_maze(screen, maze)
-        screen.blit(image, lerp_pixel(player_prev, player.position, (player_timer / ANIM_MS), ox, oy, size))
-        screen.blit(blinky_image, lerp_pixel(red_ghost_prev, blinky.position, (ghost_timer / GHOST_MS), ox, oy, size))
-        screen.blit(pinky_image, lerp_pixel(pink_ghost_prev, pinky.position, (ghost_timer / GHOST_MS), ox, oy, size))
-        pygame.display.flip()
+            ghost_timer += dt
+            if ghost_timer >= GHOST_MS:
+                ghost_timer -= GHOST_MS
+                for g in ghosts:
+                    ghost_prev[g] = g.position
+                    g.step(tile_maze, player)
+                    ghost_frame[g] = (ghost_frame[g] + 1) % len(ghost_images[g][g.direction])
+            
+            if player.direction == Direction.LEFT:
+                image = pygame.transform.flip(image, True, False)
+            elif player.direction is not None:
+                image = pygame.transform.rotate(
+                    image,
+                    ANGLE[player.direction]
+                )
+            draw_maze(screen, maze)
+            screen.blit(image, lerp_pixel(player_prev, player.position, (player_timer / ANIM_MS), ox, oy, size))
+            for g in ghosts:
+                img = ghost_images[g][g.direction][ghost_frame[g]]
+                pos = lerp_pixel(ghost_prev[g], g.position, ghost_timer / GHOST_MS, ox, oy, size)
+                screen.blit(img, pos)
+            pygame.display.flip()
     pygame.quit()
     sys.exit(0)
 

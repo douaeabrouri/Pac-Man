@@ -16,7 +16,6 @@ class Position:
         if hasattr(direction, "value") == False:
             return
         row_change, column_change = direction.value
-
         return Position(
             self.row + row_change,
             self.column + column_change
