@@ -12,7 +12,7 @@ class Player:
 
 
     def step(self, maze: TileMaze) -> None:
-        print(self.position)
+        # print(self.position)
         if self.next_direction is not None and maze.can_i_move(self.position, self.next_direction):
             self.direction = self.next_direction
             self.next_direction = None

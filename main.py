@@ -88,7 +88,7 @@ def main():
     player = Player(Position(11, 9))
     blinky = Blinky(Position(1, 1), corner=Position(1, 1))
     pinky = Pinky(Position(1, 17), corner=Position(1, 17))
-    inky = Inky(Position(25, 1), corner=Position(25, 1))
+    inky = Inky(Position(25, 1), corner=Position(25, 1), blinky=blinky)
     clyde = Clyde(Position(25, 19), corner=Position(25, 19))
     ghosts = [blinky, pinky, inky,clyde]
     ghost_images = {
@@ -98,9 +98,10 @@ def main():
         clyde: clyde_images,
     }
     player_timer = 0
+    death_timer = 0
     ghost_timer = 0
     current_frame = 0
-    # player_dead_timer = 0
+    player_death_frame = 0
     ghost_prev = {g:g.position for g in ghosts}
     ghost_frame = {g: 0 for g in ghosts}
     player_prev = player.position
@@ -124,6 +125,7 @@ def main():
                 player.set_direction(key)
                 player.step(tile_maze)
         if not paused:
+               
             player_timer += dt
             if player_timer >= ANIM_MS:
                 player_timer -= ANIM_MS

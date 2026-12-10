@@ -108,5 +108,22 @@ class Clyde(Ghost):
         return self.corner
 
 class Inky(Ghost):
+    def __init__(self, start_position: Position, corner: Position, blinky: Ghost) -> None:
+        super().__init__(start_position, corner)
+        self.blinky = blinky
+
+    DEPEND_AHEAD = 2
     def get_chase_target(self, maze, player):
-        return player.position 
+        pivot = self.position
+        print(pivot)
+        print(self.blinky.position)
+        if player.direction is not None:
+            for _ in range(self.DEPEND_AHEAD):
+                pivot = pivot.move(player.direction)
+        b = self.blinky.position
+        d_row = pivot.row - b.row
+        d_column = pivot.column - b.column
+        target = Position(pivot.row + d_row, pivot.column + d_column)
+        if maze.is_wall(target):
+            return player.position
+        return target
