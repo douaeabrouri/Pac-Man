@@ -43,6 +43,26 @@ class Ghost:
         self.direction = Direction.LEFT
         self.state = GhostState.NORMAL
 
+    def reset(self) -> None:
+        self.position = self.start_position
+        self.direction = Direction.LEFT
+        self.state = GhostState.NORMAL
+
+    def make_edible(self) -> None:
+        if self.state == GhostState.EATEN:
+            return
+        self.state = GhostState.EDIBLE
+        if self.direction is not None:
+            self.direction = self.direction.opposite()
+    
+    def make_normal(self) -> None:
+        if self.state == GhostState.EDIBLE:
+            self.state = GhostState.NORMAL
+
+    def get_eaten(self) -> None:
+        if self.Ghostsate == GhostState.EDIBLE:
+            self.state = GhostState.EATEN
+
     def get_chase_target(self, maze: TileMaze, player: Player) -> Position:
         raise NotImplementedError
 
@@ -56,7 +76,6 @@ class Ghost:
                 best = corner
         return best
 
-
     def get_target(self, maze: TileMaze, player: Player) -> Position:
         if self.state == GhostState.EATEN:
             return self.start_position
@@ -65,8 +84,13 @@ class Ghost:
         return self.get_chase_target(maze, player)
 
     def step(self, maze: TileMaze, player: Player) -> None:
+        if self.state == GhostState.EATEN and self.position == self.start_position:
+            self.state = GhostState.NORMAL
         goal = self.get_target(maze, player)
-        path = bfs(maze, self.position, goal)
+        try:
+            path = bfs(maze, self.position, goal)
+        except ValueError as e:
+            print(f"ERROR: {e}")
         if not path:
             return
         next_cell = path[0]
@@ -75,7 +99,6 @@ class Ghost:
                 self.direction = d
                 break
         self.position = next_cell
-
 
 
 class Blinky(Ghost):

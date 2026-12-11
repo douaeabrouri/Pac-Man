@@ -172,29 +172,3 @@ def draw_maze(screen: pygame.Surface, maze: Maze) -> None:
     draw_walls(screen, tiles, size, ox, oy)
     draw_42(screen, maze, size, ox, oy)
     draw_pellets(screen, tiles, size, ox, oy)
-
-
-# def main() -> None:
-#     """Open the window and show the maze until closed."""
-#     pygame.init()
-#     screen = pygame.display.set_mode((WIDTH, HEIGHT))
-#     pygame.display.set_caption("Pac-Man")
-#     maze = generate_maze(MAZE_W, MAZE_H, seed=42)
-#     clock = pygame.time.Clock()
-#     running = True
-#     while running:
-#         for event in pygame.event.get():
-#             if event.type == pygame.QUIT:
-#                 running = False
-#             elif event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
-#                 running = False
-#         draw_maze(screen, maze)
-#         pygame.display.flip()
-#         clock.tick(30)
-#     pygame.quit()
-#     sys.exit(0)
-
-
-# if __name__ == "__main__":
-#     main()
-  

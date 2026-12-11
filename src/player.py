@@ -7,12 +7,17 @@ class Player:
 
     def __init__(self, position: Position):
         self.position = position
+        self.start_position = position
+        self.direction = None
+        self.next_direction = None
+        
+    def reset(self) -> None:
+        self.position = self.start_position
         self.direction = None
         self.next_direction = None
 
 
     def step(self, maze: TileMaze) -> None:
-        # print(self.position)
         if self.next_direction is not None and maze.can_i_move(self.position, self.next_direction):
             self.direction = self.next_direction
             self.next_direction = None

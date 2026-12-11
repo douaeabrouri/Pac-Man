@@ -1,12 +1,13 @@
 from src.direction import Direction, TileMaze
 from src.position import Position
 from draw import generate_maze, build_tiles, draw_maze, MAZE_H, MAZE_W
-from src.ghosts import Blinky, Pinky, Inky, Clyde
+from src.ghosts import Blinky, Pinky, Inky, Clyde, GhostState
 import sys
 from constants import WIDTH, HEIGHT, GAMES_FRAMES
 from  src.player import Player
 import pygame
 from pathlib import Path
+from math import hypot
 
 BASE = Path(__file__).parent
 FRAMES_DIR = BASE / "src" / "assets" / "characters"
@@ -22,6 +23,15 @@ ANGLE = {Direction.RIGHT: 0, Direction.UP: 90 , Direction.DOWN: 270}
 ANIM_MS = 100
 GHOST_MS = 350
 
+def too_close(a: tuple[float, float], b: tuple[float, float], limit: float = 0.5) -> bool:
+    return hypot(a[0] - b[0], a[1] - b[1]) <= limit
+
+
+def lerp_cell(prev: Position, now: Position, progress: float) -> tuple[float, float]:
+    row = prev.row + (now.row - prev.row) * progress
+    col = prev.column + (now.column - prev.column) * progress
+    return row, col
+
 def lerp_pixel(prev: Position, now: Position, progress: float,
                ox: int, oy: int, size: int) -> tuple[int, int]:
     col = prev.column + (now.column - prev.column) * progress
@@ -30,6 +40,8 @@ def lerp_pixel(prev: Position, now: Position, progress: float,
 
 def main():
     pygame.init()
+    pygame.mixer.init()
+    pygame.mixer.music.load("/home/doabrour/Desktop/Pac-Man/src/assets/sounds/Fail.mp3")
     screen = pygame.display.set_mode((WIDTH, HEIGHT))
     pygame.display.set_caption("Pac-Man")
     clock = pygame.time.Clock()
@@ -46,11 +58,6 @@ def main():
             pygame.image.load(FRAMES_DIR/path).convert_alpha(), (size, size))
         for path in GAMES_FRAMES["pacman"]
     ]
-    # player_destroy_images = [
-    #     pygame.transform.scale(
-    #         pygame.image.load(FRAMES_DIR/path).convert_alpha(), (size, size))
-    #     for path in GAMES_FRAMES["pacman_destroy"]
-    # ]
     blinky_images = {
         direction: [
             pygame.transform.scale(
@@ -83,7 +90,14 @@ def main():
         ]
         for direction, paths in GAMES_FRAMES["orange_ghost"].items()
     }
-
+    eaten_red = {
+        direction: [
+            pygame.transform.scale(
+                pygame.image.load(FRAMES_DIR / path).convert_alpha(), (size, size))
+            for path in paths
+        ]
+        for direction, paths in GAMES_FRAMES["eaten_red"].items()
+    }
 
     player = Player(Position(11, 9))
     blinky = Blinky(Position(1, 1), corner=Position(1, 1))
@@ -97,6 +111,12 @@ def main():
         inky: inky_images,
         clyde: clyde_images,
     }
+    score_position = [
+        Position(1, 1),
+        Position(1, 17),
+        Position(25, 1),
+        Position(25, 19),
+    ]
     player_timer = 0
     death_timer = 0
     ghost_timer = 0
@@ -105,8 +125,11 @@ def main():
     ghost_prev = {g:g.position for g in ghosts}
     ghost_frame = {g: 0 for g in ghosts}
     player_prev = player.position
+    death_frame = 0
+    death_ghost_timer = 0
     running = True
     paused = False
+    player_dying = False
     while running:
         dt = clock.tick(30)
         for event in pygame.event.get():
@@ -125,22 +148,50 @@ def main():
                 player.set_direction(key)
                 player.step(tile_maze)
         if not paused:
-               
-            player_timer += dt
-            if player_timer >= ANIM_MS:
-                player_timer -= ANIM_MS
-                player_prev = player.position
-                current_frame = (current_frame + 1) % len(player_images)
-            image = player_images[current_frame]
-            
-            ghost_timer += dt
-            if ghost_timer >= GHOST_MS:
-                ghost_timer -= GHOST_MS
+            if player_dying:
+                # pygame.mixer.music.play()
+                death_timer += dt
+                if death_timer >= 1000:
+                    player.reset()
+                    player_prev = player.position
+                    for gh in ghosts:
+                        gh.reset()
+                        ghost_prev[gh] = gh.position
+                        ghost_frame[gh] = 0
+                    player_timer = 0
+                    ghost_timer = 0
+                    death_timer = 0
+                    player_dying = False
+            else:
+                player_timer += dt
+                if player_timer >= ANIM_MS:
+                    player_timer -= ANIM_MS
+                    player_prev = player.position
+                    current_frame = (current_frame + 1) % len(player_images)
+                image = player_images[current_frame]
+                
+                ghost_timer += dt
+                if ghost_timer >= GHOST_MS:
+                    ghost_timer -= GHOST_MS
+                    for g in ghosts:
+                        ghost_prev[g] = g.position
+                        g.step(tile_maze, player)
+                        ghost_frame[g] = (ghost_frame[g] + 1) % len(ghost_images[g][g.direction])
+                player_cell = lerp_cell(player_prev, player.position, player_timer / ANIM_MS)
                 for g in ghosts:
-                    ghost_prev[g] = g.position
-                    g.step(tile_maze, player)
-                    ghost_frame[g] = (ghost_frame[g] + 1) % len(ghost_images[g][g.direction])
-            
+                    ghost_cell = lerp_cell(ghost_prev[g], g.position, ghost_timer / GHOST_MS)
+                    if too_close(player_cell, lerp_cell(ghost_prev[g], g.position, ghost_timer / GHOST_MS)):
+                        if g.state == GhostState.NORMAL :#and player.position in score_de:
+                            pygame.mixer.music.play()
+                            player_dying = True
+                            death_timer = 0
+                            break
+                        elif g.state == GhostState.EDIBLE:
+                            g.get_eaten()
+
+
+
+
             if player.direction == Direction.LEFT:
                 image = pygame.transform.flip(image, True, False)
             elif player.direction is not None:
