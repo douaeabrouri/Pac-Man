@@ -1,8 +1,10 @@
 from .position import Position
-from .direction import Direction, TileMaze
+from .direction import Direction
+from .tilemaze import TileMaze
 from .player import Player
 from collections  import deque
 from enum import Enum
+import random 
 
 
 def bfs(maze: TileMaze, start: Position, goal: Position):
@@ -75,7 +77,16 @@ class Ghost:
                 best_distance = d
                 best = corner
         return best
-
+    def random_step(self, maze: TileMaze) -> None:
+        """Move one cell in a random open direction, avoiding a U-turn."""
+        options = [d for d in Direction if maze.can_i_move(self.position, d)]
+        if not options:
+            return
+        forward = [d for d in options
+                if self.direction is None or d != self.direction.opposite()]
+        chosen = random.choice(forward or options)   # forward is empty only at a dead end
+        self.direction = chosen
+        self.position = self.position.move(chosen)
     def get_target(self, maze: TileMaze, player: Player) -> Position:
         if self.state == GhostState.EATEN:
             return self.start_position
@@ -86,6 +97,10 @@ class Ghost:
     def step(self, maze: TileMaze, player: Player) -> None:
         if self.state == GhostState.EATEN and self.position == self.start_position:
             self.state = GhostState.NORMAL
+            return 
+        if self.state == GhostState.EDIBLE:
+            self.random_step(maze)
+            return
         goal = self.get_target(maze, player)
         try:
             path = bfs(maze, self.position, goal)
@@ -138,8 +153,6 @@ class Inky(Ghost):
     DEPEND_AHEAD = 2
     def get_chase_target(self, maze, player):
         pivot = self.position
-        print(pivot)
-        print(self.blinky.position)
         if player.direction is not None:
             for _ in range(self.DEPEND_AHEAD):
                 pivot = pivot.move(player.direction)

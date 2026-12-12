@@ -1,4 +1,5 @@
-from src.direction import Direction, TileMaze
+from src.direction import Direction
+from src.tilemaze import TileMaze
 from src.position import Position
 from draw import generate_maze, build_tiles, draw_maze, MAZE_H, MAZE_W
 from src.ghosts import Blinky, Pinky, Inky, Clyde, GhostState
@@ -52,6 +53,11 @@ def main():
     size = min(WIDTH // tw, HEIGHT // th)
     ox = (WIDTH - size * tw) // 2
     oy = (HEIGHT - size * th) // 2
+ 
+    scare_image = pygame.transform.scale(
+        pygame.image.load(FRAMES_DIR / "scare_ghost" / "scare.png").convert_alpha(),
+        (size, size),
+    )
 
     player_images = [
         pygame.transform.scale(
@@ -90,21 +96,13 @@ def main():
         ]
         for direction, paths in GAMES_FRAMES["orange_ghost"].items()
     }
-    eaten_red = {
-        direction: [
-            pygame.transform.scale(
-                pygame.image.load(FRAMES_DIR / path).convert_alpha(), (size, size))
-            for path in paths
-        ]
-        for direction, paths in GAMES_FRAMES["eaten_red"].items()
-    }
 
     player = Player(Position(11, 9))
     blinky = Blinky(Position(1, 1), corner=Position(1, 1))
     pinky = Pinky(Position(1, 17), corner=Position(1, 17))
     inky = Inky(Position(25, 1), corner=Position(25, 1), blinky=blinky)
     clyde = Clyde(Position(25, 19), corner=Position(25, 19))
-    ghosts = [blinky, pinky, inky,clyde]
+    ghosts = [blinky, pinky, inky, clyde]
     ghost_images = {
         blinky: blinky_images,
         pinky: pinky_images,
@@ -117,16 +115,18 @@ def main():
         Position(25, 1),
         Position(25, 19),
     ]
+
+    edible_timer = 0
+    frame = 0
+    EDIBLE_MS = 7000
+    FLASH_MS = 2000
     player_timer = 0
     death_timer = 0
     ghost_timer = 0
     current_frame = 0
-    player_death_frame = 0
     ghost_prev = {g:g.position for g in ghosts}
     ghost_frame = {g: 0 for g in ghosts}
     player_prev = player.position
-    death_frame = 0
-    death_ghost_timer = 0
     running = True
     paused = False
     player_dying = False
@@ -142,6 +142,11 @@ def main():
                 if event.key == pygame.K_SPACE:
                     paused = not paused
                     continue
+                if event.key == pygame.K_e:
+                    edible_timer = EDIBLE_MS
+                    for g in ghosts:
+                        g.make_edible()
+                    continue
                 key = keys.get(event.key, None)
                 if key == None :
                     continue 
@@ -149,7 +154,6 @@ def main():
                 player.step(tile_maze)
         if not paused:
             if player_dying:
-                # pygame.mixer.music.play()
                 death_timer += dt
                 if death_timer >= 1000:
                     player.reset()
@@ -163,6 +167,13 @@ def main():
                     death_timer = 0
                     player_dying = False
             else:
+                if edible_timer > 0:
+                    edible_timer -= dt
+                    if edible_timer <= 0:
+                        edible_timer = 0
+                        for g in ghosts:
+                            g.make_normal()
+                        
                 player_timer += dt
                 if player_timer >= ANIM_MS:
                     player_timer -= ANIM_MS
@@ -181,16 +192,13 @@ def main():
                 for g in ghosts:
                     ghost_cell = lerp_cell(ghost_prev[g], g.position, ghost_timer / GHOST_MS)
                     if too_close(player_cell, lerp_cell(ghost_prev[g], g.position, ghost_timer / GHOST_MS)):
-                        if g.state == GhostState.NORMAL :#and player.position in score_de:
+                        if g.state == GhostState.NORMAL:
                             pygame.mixer.music.play()
                             player_dying = True
                             death_timer = 0
                             break
                         elif g.state == GhostState.EDIBLE:
                             g.get_eaten()
-
-
-
 
             if player.direction == Direction.LEFT:
                 image = pygame.transform.flip(image, True, False)
@@ -202,7 +210,13 @@ def main():
             draw_maze(screen, maze)
             screen.blit(image, lerp_pixel(player_prev, player.position, (player_timer / ANIM_MS), ox, oy, size))
             for g in ghosts:
-                img = ghost_images[g][g.direction][ghost_frame[g]]
+                frame = ghost_frame[g] % 2
+                img = ghost_images[g][g.direction][frame]
+                if g.state == GhostState.EDIBLE:
+                    img = scare_image
+                elif g.state == GhostState.EATEN:
+                    img = scare_image[frame]
+
                 pos = lerp_pixel(ghost_prev[g], g.position, ghost_timer / GHOST_MS, ox, oy, size)
                 screen.blit(img, pos)
             pygame.display.flip()

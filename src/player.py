@@ -1,6 +1,7 @@
 from dataclasses import dataclass
 from .position import Position
-from .direction import Direction, TileMaze
+from .direction import Direction
+from .tilemaze import TileMaze
 
 
 class Player:

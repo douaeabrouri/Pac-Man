@@ -4,7 +4,7 @@ ROW = 1590
 COLOMN = 2050
 BLACK = (0, 0, 0)
 PINK = (20, 52, 164)
-PELLET = (250, 185, 176)
+PELLET = (255, 244, 79)
 WIDTH = ROW
 HEIGHT = COLOMN
 TILE = 75
@@ -60,11 +60,5 @@ GAMES_FRAMES = {
         Direction.LEFT:  ["orange_ghost/left1.png",  "orange_ghost/left2.png"],
         Direction.RIGHT: ["orange_ghost/right1.png", "orange_ghost/right2.png"],
         Direction.UP:    ["orange_ghost/up1.png",    "orange_ghost/up2.png"],          
-    },
-    "eaten_red": {
-        Direction.DOWN:  ["eaten_red/down1.png",  "eaten_red/down2.png", "eaten_red/down3.png",  "eaten_red/down4.png", "eaten_red/down5.png",  "eaten_red/down6.png"],
-        Direction.LEFT:  ["eaten_red/left1.png",  "eaten_red/left2.png", "eaten_red/left3.png",  "eaten_red/left4.png", "eaten_red/left5.png",  "eaten_red/left6.png"],
-        Direction.RIGHT: ["eaten_red/right1.png",  "eaten_red/right2.png", "eaten_red/right3.png",  "eaten_red/right4.png", "eaten_red/right5.png",  "eaten_red/right6.png"],
-        Direction.UP:    ["eaten_red/up1.png",  "eaten_red/up2.png", "eaten_red/up3.png",  "eaten_red/up4.png", "eaten_red/up5.png",  "eaten_red/up6.png"],
     },
 }
