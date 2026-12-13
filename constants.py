@@ -61,4 +61,10 @@ GAMES_FRAMES = {
         Direction.RIGHT: ["orange_ghost/right1.png", "orange_ghost/right2.png"],
         Direction.UP:    ["orange_ghost/up1.png",    "orange_ghost/up2.png"],          
     },
+    "eaten_ghost": {
+        Direction.DOWN:  ["eaten_ghost/down.png",  "eaten_ghost/down.png"],
+        Direction.LEFT:  ["eaten_ghost/left.png",  "eaten_ghost/left.png"],
+        Direction.RIGHT: ["eaten_ghost/right.png", "eaten_ghost/right.png"],
+        Direction.UP:    ["eaten_ghost/up.png",    "eaten_ghost/up.png"],    
+    },
 }

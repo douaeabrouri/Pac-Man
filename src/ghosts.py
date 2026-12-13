@@ -33,9 +33,12 @@ def bfs(maze: TileMaze, start: Position, goal: Position):
     return None
 
 class GhostState(Enum):
-    NORMAL = "normal"
-    EDIBLE = "edible"
-    EATEN = "eaten"
+    NORMAL = ("normal", 350)
+    EDIBLE = ("edible", 1000)
+    EATEN = ("eaten", 150)
+    def __init__(self, label: str, step_ms: int):
+        self.label = label
+        self.step_ms = step_ms
 
 class Ghost:
     def __init__(self, start_position: Position, corner: Position):
@@ -45,6 +48,9 @@ class Ghost:
         self.direction = Direction.LEFT
         self.state = GhostState.NORMAL
 
+    def step_ms(self) -> int:
+        return self.state.step_ms
+    
     def reset(self) -> None:
         self.position = self.start_position
         self.direction = Direction.LEFT
@@ -62,7 +68,7 @@ class Ghost:
             self.state = GhostState.NORMAL
 
     def get_eaten(self) -> None:
-        if self.Ghostsate == GhostState.EDIBLE:
+        if self.state == GhostState.EDIBLE:
             self.state = GhostState.EATEN
 
     def get_chase_target(self, maze: TileMaze, player: Player) -> Position:

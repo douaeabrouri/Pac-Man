@@ -96,10 +96,18 @@ def main():
         ]
         for direction, paths in GAMES_FRAMES["orange_ghost"].items()
     }
+    eaten_images = {
+        direction: [
+            pygame.transform.scale(
+                pygame.image.load(FRAMES_DIR / path).convert_alpha(), (size, size))
+            for path in paths
+        ]
+        for direction, paths in GAMES_FRAMES["eaten_ghost"].items()
+    }
 
     player = Player(Position(11, 9))
     blinky = Blinky(Position(1, 1), corner=Position(1, 1))
-    pinky = Pinky(Position(1, 17), corner=Position(1, 17))
+    pinky = Pinky(Position(1, 19), corner=Position(1, 19))
     inky = Inky(Position(25, 1), corner=Position(25, 1), blinky=blinky)
     clyde = Clyde(Position(25, 19), corner=Position(25, 19))
     ghosts = [blinky, pinky, inky, clyde]
@@ -111,7 +119,7 @@ def main():
     }
     score_position = [
         Position(1, 1),
-        Position(1, 17),
+        Position(1, 19),
         Position(25, 1),
         Position(25, 19),
     ]
@@ -122,7 +130,7 @@ def main():
     FLASH_MS = 2000
     player_timer = 0
     death_timer = 0
-    ghost_timer = 0
+    ghost_timer = {g: 0 for g in ghosts}
     current_frame = 0
     ghost_prev = {g:g.position for g in ghosts}
     ghost_frame = {g: 0 for g in ghosts}
@@ -163,7 +171,7 @@ def main():
                         ghost_prev[gh] = gh.position
                         ghost_frame[gh] = 0
                     player_timer = 0
-                    ghost_timer = 0
+                    ghost_timer[g] = 0
                     death_timer = 0
                     player_dying = False
             else:
@@ -181,17 +189,22 @@ def main():
                     current_frame = (current_frame + 1) % len(player_images)
                 image = player_images[current_frame]
                 
-                ghost_timer += dt
-                if ghost_timer >= GHOST_MS:
-                    ghost_timer -= GHOST_MS
-                    for g in ghosts:
+                for g in ghosts:
+                    ghost_timer[g] += dt
+                    if ghost_timer[g] >= g.step_ms():
+                        ghost_timer[g] -= g.step_ms()
                         ghost_prev[g] = g.position
                         g.step(tile_maze, player)
-                        ghost_frame[g] = (ghost_frame[g] + 1) % len(ghost_images[g][g.direction])
+                        ghost_frame[g] = (ghost_frame[g] + 1) % 2
                 player_cell = lerp_cell(player_prev, player.position, player_timer / ANIM_MS)
                 for g in ghosts:
-                    ghost_cell = lerp_cell(ghost_prev[g], g.position, ghost_timer / GHOST_MS)
-                    if too_close(player_cell, lerp_cell(ghost_prev[g], g.position, ghost_timer / GHOST_MS)):
+                    # ghost_cell = lerp_cell(ghost_prev[g], g.position, min(ghost_timer[g] / g.step_ms(), 1.0))
+                    if g.state == GhostState.NORMAL and (player.position in score_position):
+                        edible_timer = EDIBLE_MS
+                        for g in ghosts:
+                            g.make_edible()
+                        continue
+                    if too_close(player_cell, lerp_cell(ghost_prev[g], g.position, min(ghost_timer[g] / g.step_ms(), 1.0))):
                         if g.state == GhostState.NORMAL:
                             pygame.mixer.music.play()
                             player_dying = True
@@ -215,9 +228,9 @@ def main():
                 if g.state == GhostState.EDIBLE:
                     img = scare_image
                 elif g.state == GhostState.EATEN:
-                    img = scare_image[frame]
+                    img = eaten_images[g.direction][frame]
 
-                pos = lerp_pixel(ghost_prev[g], g.position, ghost_timer / GHOST_MS, ox, oy, size)
+                pos = lerp_pixel(ghost_prev[g], g.position, min(ghost_timer[g] / g.step_ms(), 1.0), ox, oy, size)
                 screen.blit(img, pos)
             pygame.display.flip()
     pygame.quit()
