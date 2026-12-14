@@ -2,47 +2,21 @@ from src.direction import Direction
 from src.tilemaze import TileMaze
 from src.position import Position
 from draw import generate_maze, build_tiles, draw_maze, MAZE_H, MAZE_W
-from src.ghosts import Blinky, Pinky, Inky, Clyde, GhostState
+from src.ghosts import  GhostState
 import sys
-from constants import WIDTH, HEIGHT, GAMES_FRAMES
-from  src.player import Player
+from src.ghosts import Blinky, Pinky, Clyde, Inky
+from src.player import Player
+from constants import WIDTH, HEIGHT, GAMES_FRAMES ,  score_position, ANGLE, FRAMES_DIR, ANIM_MS
+from helper_function import too_close, lerp_cell, lerp_pixel
 import pygame
-from pathlib import Path
-from math import hypot
+from src.sounds import SoundManager
+from draw import game_over
 
-BASE = Path(__file__).parent
-FRAMES_DIR = BASE / "src" / "assets" / "characters"
-
-keys = {
-    pygame.K_UP: Direction.UP,
-    pygame.K_DOWN: Direction.DOWN,
-    pygame.K_LEFT: Direction.LEFT,
-    pygame.K_RIGHT: Direction.RIGHT,
-}
-
-ANGLE = {Direction.RIGHT: 0, Direction.UP: 90 , Direction.DOWN: 270}
-ANIM_MS = 100
-GHOST_MS = 350
-
-def too_close(a: tuple[float, float], b: tuple[float, float], limit: float = 0.5) -> bool:
-    return hypot(a[0] - b[0], a[1] - b[1]) <= limit
-
-
-def lerp_cell(prev: Position, now: Position, progress: float) -> tuple[float, float]:
-    row = prev.row + (now.row - prev.row) * progress
-    col = prev.column + (now.column - prev.column) * progress
-    return row, col
-
-def lerp_pixel(prev: Position, now: Position, progress: float,
-               ox: int, oy: int, size: int) -> tuple[int, int]:
-    col = prev.column + (now.column - prev.column) * progress
-    row = prev.row + (now.row - prev.row) * progress
-    return int(ox + col * size), int(oy + row * size)
 
 def main():
     pygame.init()
     pygame.mixer.init()
-    pygame.mixer.music.load("/home/doabrour/Desktop/Pac-Man/src/assets/sounds/Fail.mp3")
+    soundmanager = SoundManager()
     screen = pygame.display.set_mode((WIDTH, HEIGHT))
     pygame.display.set_caption("Pac-Man")
     clock = pygame.time.Clock()
@@ -53,7 +27,12 @@ def main():
     size = min(WIDTH // tw, HEIGHT // th)
     ox = (WIDTH - size * tw) // 2
     oy = (HEIGHT - size * th) // 2
- 
+    keys = {
+        pygame.K_UP: Direction.UP,
+        pygame.K_DOWN: Direction.DOWN,
+        pygame.K_LEFT: Direction.LEFT,
+        pygame.K_RIGHT: Direction.RIGHT,
+    }
     scare_image = pygame.transform.scale(
         pygame.image.load(FRAMES_DIR / "scare_ghost" / "scare.png").convert_alpha(),
         (size, size),
@@ -104,7 +83,6 @@ def main():
         ]
         for direction, paths in GAMES_FRAMES["eaten_ghost"].items()
     }
-
     player = Player(Position(11, 9))
     blinky = Blinky(Position(1, 1), corner=Position(1, 1))
     pinky = Pinky(Position(1, 19), corner=Position(1, 19))
@@ -117,13 +95,6 @@ def main():
         inky: inky_images,
         clyde: clyde_images,
     }
-    score_position = [
-        Position(1, 1),
-        Position(1, 19),
-        Position(25, 1),
-        Position(25, 19),
-    ]
-
     edible_timer = 0
     frame = 0
     EDIBLE_MS = 7000
@@ -150,16 +121,12 @@ def main():
                 if event.key == pygame.K_SPACE:
                     paused = not paused
                     continue
-                if event.key == pygame.K_e:
-                    edible_timer = EDIBLE_MS
-                    for g in ghosts:
-                        g.make_edible()
-                    continue
                 key = keys.get(event.key, None)
                 if key == None :
                     continue 
                 player.set_direction(key)
                 player.step(tile_maze)
+
         if not paused:
             if player_dying:
                 death_timer += dt
@@ -198,21 +165,27 @@ def main():
                         ghost_frame[g] = (ghost_frame[g] + 1) % 2
                 player_cell = lerp_cell(player_prev, player.position, player_timer / ANIM_MS)
                 for g in ghosts:
-                    # ghost_cell = lerp_cell(ghost_prev[g], g.position, min(ghost_timer[g] / g.step_ms(), 1.0))
                     if g.state == GhostState.NORMAL and (player.position in score_position):
                         edible_timer = EDIBLE_MS
+                        player.add_score("pacgum")
                         for g in ghosts:
                             g.make_edible()
                         continue
                     if too_close(player_cell, lerp_cell(ghost_prev[g], g.position, min(ghost_timer[g] / g.step_ms(), 1.0))):
                         if g.state == GhostState.NORMAL:
-                            pygame.mixer.music.play()
+                            soundmanager.play("fail")
                             player_dying = True
+                            player.lives -= 1
+                            print(player.lives)
+                            print(player.is_dead())
+                            if  player.is_dead():
+                                player.game_over = True
                             death_timer = 0
                             break
                         elif g.state == GhostState.EDIBLE:
+                            player.add_score("ghost")
+                            print(player.score)
                             g.get_eaten()
-
             if player.direction == Direction.LEFT:
                 image = pygame.transform.flip(image, True, False)
             elif player.direction is not None:
@@ -221,6 +194,7 @@ def main():
                     ANGLE[player.direction]
                 )
             draw_maze(screen, maze)
+            game_over(screen, WIDTH, HEIGHT, player.game_over)
             screen.blit(image, lerp_pixel(player_prev, player.position, (player_timer / ANIM_MS), ox, oy, size))
             for g in ghosts:
                 frame = ghost_frame[g] % 2

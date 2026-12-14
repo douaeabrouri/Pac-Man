@@ -7,6 +7,7 @@ from constants import (
     WIDTH, HEIGHT, TILE, DIRS, OPPOSITE,
     GLYPH_4, GLYPH_2
 )
+
 def _odd_tiles(pixels: int) -> int:
     """Largest odd number of tiles that fits in `pixels`."""
     n = pixels // TILE
@@ -40,6 +41,14 @@ def pattern_42(width: int, height: int) -> set[tuple[int, int]]:
                 if ch == "X":
                     cells.add((ox + gx + rx, oy + ry))
     return cells
+
+def game_over(screen, width, height, game_over: bool) -> None:
+    if game_over:
+        font = pygame.font.SysFont("Arial", 50, bold=40)
+        text = font.render("GAME OVER", True, (255,0,0))
+        text_rect = text.get_rect(center=(width // 2, height // 2))
+        screen.blit(text, text_rect)
+        
 
 
 def generate_maze(width: int, height: int, seed: int | None) -> Maze:

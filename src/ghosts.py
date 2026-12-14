@@ -35,7 +35,7 @@ def bfs(maze: TileMaze, start: Position, goal: Position):
 class GhostState(Enum):
     NORMAL = ("normal", 350)
     EDIBLE = ("edible", 1000)
-    EATEN = ("eaten", 150)
+    EATEN = ("eaten", 180)
     def __init__(self, label: str, step_ms: int):
         self.label = label
         self.step_ms = step_ms

@@ -1,4 +1,7 @@
 from src.direction import Direction
+from src.position import Position
+from pathlib import Path
+import pygame
 
 ROW = 1590
 COLOMN = 2050
@@ -8,7 +11,11 @@ PELLET = (255, 244, 79)
 WIDTH = ROW
 HEIGHT = COLOMN
 TILE = 75
-
+BASE = Path(__file__).parent
+FRAMES_DIR = BASE / "src" / "assets" / "characters"
+ANGLE = {Direction.RIGHT: 0, Direction.UP: 90 , Direction.DOWN: 270}
+ANIM_MS = 100
+GHOST_MS = 350
 DIRS: dict[str, tuple[int, int]] = {
     "N": (0, -1), "E": (1, 0), "S": (0, 1), "W": (-1, 0)
 }
@@ -26,6 +33,18 @@ GLYPH_2 = ["XXX",
            "X..",
            "XXX"]
 
+score_position = [
+    Position(1, 1),
+    Position(1, 19),
+    Position(25, 1),
+    Position(25, 19),
+]
+keys = {
+    pygame.K_UP: Direction.UP,
+    pygame.K_DOWN: Direction.DOWN,
+    pygame.K_LEFT: Direction.LEFT,
+    pygame.K_RIGHT: Direction.RIGHT,
+}
 
 GAMES_FRAMES = {
     "pacman": [
