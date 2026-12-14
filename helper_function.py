@@ -3,6 +3,12 @@ from math import hypot
 import pygame
 
 
+def blur_surface(surface: pygame, factor: int = 8) -> pygame.Surface:
+    w, h = surface.get_size()
+    small = pygame.transform.smoothscale(surface, (w // factor, h // factor))
+    return pygame.transform.smoothscale(small, (w, h))
+
+
 def too_close(a: tuple[float, float], b: tuple[float, float], limit: float = 0.5) -> bool:
     return hypot(a[0] - b[0], a[1] - b[1]) <= limit
 

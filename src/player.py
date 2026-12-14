@@ -12,7 +12,7 @@ class Player:
         self.start_position = position
         self.direction = None
         self.next_direction = None
-        self.score: int = 0
+        self.score: int = 00000
         self.lives: int = 3
         self.game_over: bool = False
         

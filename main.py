@@ -101,8 +101,8 @@ def main():
     FLASH_MS = 2000
     player_timer = 0
     death_timer = 0
-    ghost_timer = {g: 0 for g in ghosts}
     current_frame = 0
+    ghost_timer = {g: 0 for g in ghosts}
     ghost_prev = {g:g.position for g in ghosts}
     ghost_frame = {g: 0 for g in ghosts}
     player_prev = player.position
@@ -178,7 +178,7 @@ def main():
                             player.lives -= 1
                             print(player.lives)
                             print(player.is_dead())
-                            if  player.is_dead():
+                            if player.is_dead():
                                 player.game_over = True
                             death_timer = 0
                             break
@@ -194,7 +194,9 @@ def main():
                     ANGLE[player.direction]
                 )
             draw_maze(screen, maze)
-            game_over(screen, WIDTH, HEIGHT, player.game_over)
+            if player.game_over:
+                game_over(screen, WIDTH, HEIGHT, player.game_over)
+                paused = True
             screen.blit(image, lerp_pixel(player_prev, player.position, (player_timer / ANIM_MS), ox, oy, size))
             for g in ghosts:
                 frame = ghost_frame[g] % 2
@@ -203,7 +205,6 @@ def main():
                     img = scare_image
                 elif g.state == GhostState.EATEN:
                     img = eaten_images[g.direction][frame]
-
                 pos = lerp_pixel(ghost_prev[g], g.position, min(ghost_timer[g] / g.step_ms(), 1.0), ox, oy, size)
                 screen.blit(img, pos)
             pygame.display.flip()
