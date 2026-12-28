@@ -19,6 +19,11 @@ GHOST_MS = 350
 DIRS: dict[str, tuple[int, int]] = {
     "N": (0, -1), "E": (1, 0), "S": (0, 1), "W": (-1, 0)
 }
+
+WALL_DIRS: dict[str, tuple[int, int]] = {
+    1: (0, -1), 2: (1, 0), 4: (0, 1), 8: (-1, 0)
+}
+
 OPPOSITE = {"N": "S", "S": "N", "E": "W", "W": "E"}
 
 GLYPH_4 = ["X.X",

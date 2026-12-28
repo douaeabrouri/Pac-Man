@@ -193,7 +193,7 @@ def main():
                     image,
                     ANGLE[player.direction]
                 )
-            draw_maze(screen, maze)
+            draw_maze(screen, tiles)
             if player.game_over:
                 game_over(screen, WIDTH, HEIGHT, player.game_over)
                 paused = True

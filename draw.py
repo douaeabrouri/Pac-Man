@@ -4,9 +4,10 @@ from dataclasses import dataclass
 import pygame
 from constants import (
     BLACK, PINK, PELLET,
-    WIDTH, HEIGHT, TILE, DIRS, OPPOSITE,
-    GLYPH_4, GLYPH_2
+    WIDTH, HEIGHT, TILE, DIRS, WALL_DIRS,
+    OPPOSITE, GLYPH_4, GLYPH_2
 )
+from mazegenerator import MazeGenerator
 
 def _odd_tiles(pixels: int) -> int:
     """Largest odd number of tiles that fits in `pixels`."""
@@ -18,29 +19,29 @@ MAZE_H = (_odd_tiles(HEIGHT) - 1) // 2
 
 
 
-@dataclass
-class Maze:
-    """Walls between cells: walls[y][x][dir] is True if that side is closed."""
+# @dataclass
+# class Maze:
+#     """Walls between cells: walls[y][x][dir] is True if that side is closed."""
 
-    width: int
-    height: int
-    walls: list[list[dict[str, bool]]]
-    blocked: set[tuple[int, int]]
+#     width: int
+#     height: int
+#     walls: list[list[dict[str, bool]]]
+#     blocked: set[tuple[int, int]]
 
 
-def pattern_42(width: int, height: int) -> set[tuple[int, int]]:
-    """Return the cells forming '42' centered in the maze."""
-    pw, ph = 7, 5
-    if width < pw + 2 or height < ph + 2:
-        return set()
-    ox, oy = (width - pw) // 2, (height - ph) // 2
-    cells: set[tuple[int, int]] = set()
-    for glyph, gx in ((GLYPH_4, 0), (GLYPH_2, 4)):
-        for ry, row in enumerate(glyph):
-            for rx, ch in enumerate(row):
-                if ch == "X":
-                    cells.add((ox + gx + rx, oy + ry))
-    return cells
+# def pattern_42(width: int, height: int) -> set[tuple[int, int]]:
+#     """Return the cells forming '42' centered in the maze."""
+#     pw, ph = 7, 5
+#     if width < pw + 2 or height < ph + 2:
+#         return set()
+#     ox, oy = (width - pw) // 2, (height - ph) // 2
+#     cells: set[tuple[int, int]] = set()
+#     for glyph, gx in ((GLYPH_4, 0), (GLYPH_2, 4)):
+#         for ry, row in enumerate(glyph):
+#             for rx, ch in enumerate(row):
+#                 if ch == "X":
+#                     cells.add((ox + gx + rx, oy + ry))
+#     return cells
 
 def game_over(screen, width, height, game_over: bool) -> None:
     if game_over:
@@ -50,53 +51,76 @@ def game_over(screen, width, height, game_over: bool) -> None:
         screen.blit(text, text_rect)
 
 
-def generate_maze(width: int, height: int, seed: int | None) -> Maze:
-    """PLACEHOLDER generator: replace the body with the assigned
-    A-Maze-ing package and convert its output to Maze."""
-    rng = random.Random(seed)
-    blocked = pattern_42(width, height)
-    walls = [[{d: True for d in DIRS} for _ in range(width)]
-             for _ in range(height)]
+# def generate_maze(width: int, height: int, seed: int | None) -> Maze:
+#     """PLACEHOLDER generator: replace the body with the assigned
+#     A-Maze-ing package and convert its output to Maze."""
+#     rng = random.Random(seed)
+#     blocked = pattern_42(width, height)
+#     walls = [[{d: True for d in DIRS} for _ in range(width)]
+#              for _ in range(height)]
 
-    def inside(x: int, y: int) -> bool:
-        return 0 <= x < width and 0 <= y < height and (x, y) not in blocked
+#     def inside(x: int, y: int) -> bool:
+#         return 0 <= x < width and 0 <= y < height and (x, y) not in blocked
 
-    seen = {(0, 0)}
-    stack = [(0, 0)]
-    while stack:
-        x, y = stack[-1]
-        options = [(d, x + dx, y + dy) for d, (dx, dy) in DIRS.items()
-                   if inside(x + dx, y + dy) and (x + dx, y + dy) not in seen]
-        if not options:
-            stack.pop()
-            continue
-        d, nx, ny = rng.choice(options)
-        walls[y][x][d] = False
-        walls[ny][nx][OPPOSITE[d]] = False
-        seen.add((nx, ny))
-        stack.append((nx, ny))
+#     seen = {(0, 0)}
+#     stack = [(0, 0)]
+#     while stack:
+#         x, y = stack[-1]
+#         options = [(d, x + dx, y + dy) for d, (dx, dy) in DIRS.items()
+#                    if inside(x + dx, y + dy) and (x + dx, y + dy) not in seen]
+#         if not options:
+#             stack.pop()
+#             continue
+#         d, nx, ny = rng.choice(options)
+#         walls[y][x][d] = False
+#         walls[ny][nx][OPPOSITE[d]] = False
+#         seen.add((nx, ny))
+#         stack.append((nx, ny))
 
-    for _ in range(width * height // 4):  # loops: PERFECT = False
-        x, y = rng.randrange(width), rng.randrange(height)
-        d = rng.choice(list(DIRS))
-        dx, dy = DIRS[d]
-        if inside(x, y) and inside(x + dx, y + dy):
-            walls[y][x][d] = False
-            walls[y + dy][x + dx][OPPOSITE[d]] = False
-    return Maze(width, height, walls, blocked)
+#     for _ in range(width * height // 4):  # loops: PERFECT = False
+#         x, y = rng.randrange(width), rng.randrange(height)
+#         d = rng.choice(list(DIRS))
+#         dx, dy = DIRS[d]
+#         if inside(x, y) and inside(x + dx, y + dy):
+#             walls[y][x][d] = False
+#             walls[y + dy][x + dx][OPPOSITE[d]] = False
+#     return Maze(width, height, walls, blocked)
 
 
-def build_tiles(maze: Maze) -> list[list[bool]]:
+# def build_tiles(maze: Maze) -> list[list[bool]]:
+#     """Convert the maze to a tile grid. True = wall tile, False = corridor."""
+#     tw, th = 2 * maze.width + 1, 2 * maze.height + 1
+#     tiles = [[True] * tw for _ in range(th)]
+#     for y in range(maze.height):
+#         for x in range(maze.width):
+#             if (x, y) in maze.blocked:
+#                 continue
+#             tiles[2 * y + 1][2 * x + 1] = False
+#             for d, (dx, dy) in DIRS.items():
+#                 if not maze.walls[y][x][d]:
+#                     tiles[2 * y + 1 + dy][2 * x + 1 + dx] = False
+#     return tiles
+def generate_maze(width: int, height: int, seed: int) -> list[list[int]]:
+    maze = MazeGenerator(size=(width, height), seed=seed, perfect=False)
+    return maze.maze
+
+
+def has_wall(cell: int, wall: int) -> bool:
+    return cell & wall != 0
+
+def build_tiles(maze: list[list[int]]) -> list[list[bool]]:
     """Convert the maze to a tile grid. True = wall tile, False = corridor."""
-    tw, th = 2 * maze.width + 1, 2 * maze.height + 1
+    height = len(maze) #1
+    width = len(maze[0]) #2
+    tw, th = 2 * width + 1, 2 * height + 1
     tiles = [[True] * tw for _ in range(th)]
-    for y in range(maze.height):
-        for x in range(maze.width):
-            if (x, y) in maze.blocked:
+    for y in range(height):
+        for x in range(width):
+            if maze[y][x] == 15:
                 continue
             tiles[2 * y + 1][2 * x + 1] = False
-            for d, (dx, dy) in DIRS.items():
-                if not maze.walls[y][x][d]:
+            for wall, (dx, dy) in WALL_DIRS.items():
+                if not has_wall(maze[y][x], wall):
                     tiles[2 * y + 1 + dy][2 * x + 1 + dx] = False
     return tiles
 
@@ -158,25 +182,25 @@ def draw_pellets(screen: pygame.Surface, tiles: list[list[bool]],
                                  (cx - s // 2, cy - s // 2, s, s))
 
 
-def draw_42(screen: pygame.Surface, maze: Maze,
-            size: int, ox: int, oy: int) -> None:
-    """Fill the '42' cells solid PINK so the number is easy to read."""
-    half = size // 2
-    for x, y in maze.blocked:
-        rect = pygame.Rect(ox + (2 * x + 1) * size - half,
-                           oy + (2 * y + 1) * size - half,
-                           2 * size, 2 * size)
-        pygame.draw.rect(screen, PINK, rect)
+# def draw_42(screen: pygame.Surface, maze: Maze,
+#             size: int, ox: int, oy: int) -> None:
+#     """Fill the '42' cells solid PINK so the number is easy to read."""
+#     half = size // 2
+#     for x, y in maze.blocked:
+#         rect = pygame.Rect(ox + (2 * x + 1) * size - half,
+#                            oy + (2 * y + 1) * size - half,
+#                            2 * size, 2 * size)
+#         pygame.draw.rect(screen, PINK, rect)
 
 
-def draw_maze(screen: pygame.Surface, maze: Maze) -> None:
+def draw_maze(screen: pygame.Surface, tiles: list[list[bool]]) -> None:
     """Draw the whole maze centered in the window."""
-    tiles = build_tiles(maze)
+    # tiles = build_tiles(maze)
     th, tw = len(tiles), len(tiles[0])
     size = min(WIDTH // tw, HEIGHT // th)
     ox = (WIDTH - size * tw) // 2
     oy = (HEIGHT - size * th) // 2
     screen.fill(BLACK)
     draw_walls(screen, tiles, size, ox, oy)
-    draw_42(screen, maze, size, ox, oy)
+    # draw_42(screen, maze, size, ox, oy)
     draw_pellets(screen, tiles, size, ox, oy)
