@@ -77,22 +77,42 @@ def validate_levels(config):
         ]
         return None
 
+    level_keys = {"level",
+            "width",
+            "height",
+            "max_time"
+        }
+
     for j, level in enumerate(levels, start=1):
         if not isinstance(level, dict):
             print(f"Warning: invalid data type for element {j} in levels")
             config["levels"][j - 1] = create_default_level(j)
             continue
-        # for k, v in level.items():
+
         validate_int(level, "level", j, 1)
+        if j != level["level"] :
+            print("Warning: The level number does not match its position")
+            level["level"] = j
         validate_int(level, "width", 15, 15)
         validate_int(level, "height", 15, 15)
         validate_int(level, "max_time", 120, 60)
-
+        for key in list(level):
+            if key not in level_keys:
+                level.pop(key)
     if len(config["levels"]) < 10:
+        print(f"Warning: there are only {len(config["levels"])} levels defined")
         for k in range(len(config["levels"]) + 1, 11):
             config["levels"].append(create_default_level(k))
 
 def validate_config(config: dict) -> dict:
+    config_keys = {"highscore_filename",
+                    "lives",
+                    "points_per_pacgum",
+                    "points_per_super_pacgum",
+                    "points_per_ghost",
+                    "seed", "levels"
+                    }
+
     validate_str(config, "highscore_filename", "scores")
     validate_int(config, "lives", 3, 1)
     validate_int(config, "points_per_pacgum", 10, 1)
@@ -100,6 +120,9 @@ def validate_config(config: dict) -> dict:
     validate_int(config, "points_per_ghost", 200, 1)
     validate_int(config, "seed", 42, 1)
     validate_levels(config)
+    for key in list(config):
+        if key not in config_keys:
+            config.pop(key)
 
     return config
 
