@@ -7,13 +7,13 @@ from .sounds import SoundManager
 
 class Player:
 
-    def __init__(self, position: Position):
+    def __init__(self, position: Position, score: int, lives: int):
         self.position = position
         self.start_position = position
         self.direction = None
         self.next_direction = None
-        self.score: int = 00000
-        self.lives: int = 3
+        self.score = score
+        self.lives = lives
         self.game_over: bool = False
         
     def reset(self) -> None:

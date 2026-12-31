@@ -10,21 +10,18 @@ from constants import WIDTH, HEIGHT, GAMES_FRAMES , ANGLE, FRAMES_DIR, ANIM_MS
 from helper_function import too_close, lerp_cell, lerp_pixel
 import pygame
 from src.sounds import SoundManager
-from draw import game_over, get_player_spawn
+from draw import game_over, get_player_spawn, get_level_seed
 
-
-def main(config: dict):
-    pygame.init()
-    pygame.mixer.init()
-    soundmanager = SoundManager()
-    screen = pygame.display.set_mode((WIDTH, HEIGHT))
-    pygame.display.set_caption("Pac-Man")
-    clock = pygame.time.Clock()
-
-    level = config["levels"][0]
-    maze = generate_maze(level["width"], level["height"], config["seed"])
+def play_level(
+    config: dict, level: dict, 
+    seed: int, lives: int, 
+    score: int, screen, clock, 
+    soundmanager
+    ) -> tuple[str, int, int]:
+    maze = generate_maze(level["width"], level["height"], seed)
     tiles = build_tiles(maze)
     tile_maze = TileMaze(tiles)
+    maze_corners = tile_maze.corners()
     th, tw = len(tiles), len(tiles[0])
     size = min(WIDTH // tw, HEIGHT // th)
     ox = (WIDTH - size * tw) // 2
@@ -85,11 +82,11 @@ def main(config: dict):
         ]
         for direction, paths in GAMES_FRAMES["eaten_ghost"].items()
     }
-    player = Player(get_player_spawn(tile_maze))
-    blinky = Blinky(Position(1, 1), corner=Position(1, 1))
-    pinky = Pinky(Position(1, 19), corner=Position(1, 19))
-    inky = Inky(Position(25, 1), corner=Position(25, 1), blinky=blinky)
-    clyde = Clyde(Position(25, 19), corner=Position(25, 19))
+    player = Player(get_player_spawn(tile_maze), score=score, lives=lives)
+    blinky = Blinky(maze_corners[0], corner=maze_corners[0])
+    pinky = Pinky(maze_corners[1], corner=maze_corners[1])
+    inky = Inky(maze_corners[2], corner=maze_corners[2], blinky=blinky)
+    clyde = Clyde(maze_corners[3], corner=maze_corners[3])
     ghosts = [blinky, pinky, inky, clyde]
     ghost_images = {
         blinky: blinky_images,
@@ -111,6 +108,7 @@ def main(config: dict):
     running = True
     paused = False
     player_dying = False
+
     while running:
         dt = clock.tick(30)
         for event in pygame.event.get():
@@ -127,7 +125,6 @@ def main(config: dict):
                 if key == None :
                     continue 
                 player.set_direction(key)
-                player.step(tile_maze)
 
         if not paused:
             if player_dying:
@@ -155,6 +152,7 @@ def main(config: dict):
                 if player_timer >= ANIM_MS:
                     player_timer -= ANIM_MS
                     player_prev = player.position
+                    player.step(tile_maze)
                     current_frame = (current_frame + 1) % len(player_images)
                 image = player_images[current_frame]
                 
@@ -167,7 +165,7 @@ def main(config: dict):
                         ghost_frame[g] = (ghost_frame[g] + 1) % 2
                 player_cell = lerp_cell(player_prev, player.position, player_timer / ANIM_MS)
                 for g in ghosts:
-                    if g.state == GhostState.NORMAL and (player.position in tile_maze.corners()):
+                    if g.state == GhostState.NORMAL and (player.position in maze_corners):
                         edible_timer = EDIBLE_MS
                         player.add_score("pacgum")
                         for g in ghosts:
@@ -210,6 +208,20 @@ def main(config: dict):
                 pos = lerp_pixel(ghost_prev[g], g.position, min(ghost_timer[g] / g.step_ms(), 1.0), ox, oy, size)
                 screen.blit(img, pos)
             pygame.display.flip()
+
+def main(config: dict):
+    pygame.init()
+    pygame.mixer.init()
+    soundmanager = SoundManager()
+    screen = pygame.display.set_mode((WIDTH, HEIGHT))
+    pygame.display.set_caption("Pac-Man")
+    clock = pygame.time.Clock()
+
+    lives = config["lives"]
+    score = 0
+    level = config["levels"][0]
+    seed = get_level_seed(config, 0)
+    play_level(config, level, seed, lives, score, screen, clock, soundmanager)
     pygame.quit()
     sys.exit(0)
 

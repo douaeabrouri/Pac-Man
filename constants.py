@@ -14,7 +14,7 @@ TILE = 75
 BASE = Path(__file__).parent
 FRAMES_DIR = BASE / "src" / "assets" / "characters"
 ANGLE = {Direction.RIGHT: 0, Direction.UP: 90 , Direction.DOWN: 270}
-ANIM_MS = 100
+ANIM_MS = 190
 GHOST_MS = 350
 DIRS: dict[str, tuple[int, int]] = {
     "N": (0, -1), "E": (1, 0), "S": (0, 1), "W": (-1, 0)

@@ -10,7 +10,7 @@ from constants import (
 from mazegenerator import MazeGenerator
 from src.tilemaze import TileMaze
 from src.position import Position
-
+import random
 
 def _odd_tiles(pixels: int) -> int:
     """Largest odd number of tiles that fits in `pixels`."""
@@ -103,6 +103,16 @@ def game_over(screen, width, height, game_over: bool) -> None:
 #                 if not maze.walls[y][x][d]:
 #                     tiles[2 * y + 1 + dy][2 * x + 1 + dx] = False
 #     return tiles
+
+def get_level_seed(config: dict, level_pos: int) -> int:
+    if level_pos == 1:
+        return config["seed"]
+    return random.randint(1, 1_000_000)
+
+print(get_level_seed({"seed": 42}, 2))
+print(get_level_seed({"seed": 42}, 3))
+print(get_level_seed({"seed": 42}, 4))
+
 def generate_maze(width: int, height: int, seed: int) -> list[list[int]]:
     maze = MazeGenerator(size=(width, height), seed=seed, perfect=False)
     return maze.maze
@@ -183,17 +193,6 @@ def draw_pellets(screen: pygame.Surface, tiles: list[list[bool]],
                 s = max(3, size // 6)
                 pygame.draw.rect(screen, PELLET,
                                  (cx - s // 2, cy - s // 2, s, s))
-
-
-# def draw_42(screen: pygame.Surface, maze: Maze,
-#             size: int, ox: int, oy: int) -> None:
-#     """Fill the '42' cells solid PINK so the number is easy to read."""
-#     half = size // 2
-#     for x, y in maze.blocked:
-#         rect = pygame.Rect(ox + (2 * x + 1) * size - half,
-#                            oy + (2 * y + 1) * size - half,
-#                            2 * size, 2 * size)
-#         pygame.draw.rect(screen, PINK, rect)
 
 
 def draw_maze(screen: pygame.Surface, tiles: list[list[bool]]) -> None:
