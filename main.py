@@ -23,9 +23,15 @@ def play_level(
     tile_maze = TileMaze(tiles)
     maze_corners = tile_maze.corners()
     th, tw = len(tiles), len(tiles[0])
-    size = min(WIDTH // tw, HEIGHT // th)
-    ox = (WIDTH - size * tw) // 2
-    oy = (HEIGHT - size * th) // 2
+    # size = min(WIDTH // tw, HEIGHT // th)
+    # ox = (WIDTH - size * tw) // 2
+    # oy = (HEIGHT - size * th) // 2
+    width, height = screen.get_size()
+
+    size = min(width // tw, height // th)
+    ox = (width - size * tw) // 2
+    oy = (height - size * th) // 2
+    #
     keys = {
         pygame.K_UP: Direction.UP,
         pygame.K_DOWN: Direction.DOWN,
@@ -121,6 +127,10 @@ def play_level(
                 if event.key == pygame.K_SPACE:
                     paused = not paused
                     continue
+                #remove it when my friend does pellet consumption
+                if event.key == pygame.K_n:
+                    return ("completed", player.score, player.lives)
+                #
                 key = keys.get(event.key, None)
                 if key == None :
                     continue 
@@ -195,8 +205,10 @@ def play_level(
                 )
             draw_maze(screen, tiles)
             if player.game_over:
-                game_over(screen, WIDTH, HEIGHT, player.game_over)
-                paused = True
+                # game_over(screen, WIDTH, HEIGHT, player.game_over)
+                game_over(screen, width, height, player.game_over)
+                # paused = True
+                return ("game_over", player.score, player.lives)
             screen.blit(image, lerp_pixel(player_prev, player.position, (player_timer / ANIM_MS), ox, oy, size))
             for g in ghosts:
                 frame = ghost_frame[g] % 2
@@ -209,19 +221,38 @@ def play_level(
                 screen.blit(img, pos)
             pygame.display.flip()
 
+    return ("quit", player.score, player.lives)
+
 def main(config: dict):
     pygame.init()
     pygame.mixer.init()
     soundmanager = SoundManager()
-    screen = pygame.display.set_mode((WIDTH, HEIGHT))
+    # screen = pygame.display.set_mode((WIDTH, HEIGHT))
+    desktop_w, desktop_h = pygame.display.get_desktop_sizes()[0]
+
+    scale = min(
+        1,
+        desktop_w * 0.85 / WIDTH,
+        desktop_h * 0.85 / HEIGHT
+    )
+
+    screen = pygame.display.set_mode(
+        (int(WIDTH * scale), int(HEIGHT * scale))
+    )
+    #end
     pygame.display.set_caption("Pac-Man")
     clock = pygame.time.Clock()
 
     lives = config["lives"]
     score = 0
-    level = config["levels"][0]
-    seed = get_level_seed(config, 0)
-    play_level(config, level, seed, lives, score, screen, clock, soundmanager)
+    for level in config["levels"]:
+        seed = get_level_seed(config, level["level"])
+        state, score, lives = play_level(config, level, seed, lives, score, screen, clock, soundmanager)
+        print(state, score, lives)
+        if state == "completed":
+            continue
+        if state == "quit" or lives == 0:
+            break
     pygame.quit()
     sys.exit(0)
 

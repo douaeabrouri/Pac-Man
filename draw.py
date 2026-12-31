@@ -199,9 +199,15 @@ def draw_maze(screen: pygame.Surface, tiles: list[list[bool]]) -> None:
     """Draw the whole maze centered in the window."""
     # tiles = build_tiles(maze)
     th, tw = len(tiles), len(tiles[0])
-    size = min(WIDTH // tw, HEIGHT // th)
-    ox = (WIDTH - size * tw) // 2
-    oy = (HEIGHT - size * th) // 2
+    # size = min(WIDTH // tw, HEIGHT // th)
+    # ox = (WIDTH - size * tw) // 2
+    # oy = (HEIGHT - size * th) // 2
+    width, height = screen.get_size()
+
+    size = min(width // tw, height // th)
+    ox = (width - size * tw) // 2
+    oy = (height - size * th) // 2
+    #
     screen.fill(BLACK)
     draw_walls(screen, tiles, size, ox, oy)
     # draw_42(screen, maze, size, ox, oy)
