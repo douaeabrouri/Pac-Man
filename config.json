@@ -1,4 +1,3 @@
-#bgt
 {
 "highscore_filename" : "scores",
 "lives" : 3,
@@ -8,6 +7,6 @@
 "seed" : 42,
 "unknown_setting": 100,
 "levels" : [
-    {"level": 2, "width": 10, "height": 13, "max_time":120, "unknown_setting": 100},
-    {"level": 1, "width": 16, "height": 17, "max_time": 140}
+    {"level": 2, "width": 15, "height": 15, "max_time":120, "unknown_setting": 100},
+    {"level": 1, "width": 16, "height": 18, "max_time": 140}
 ]}

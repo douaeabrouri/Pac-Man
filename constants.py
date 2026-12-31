@@ -38,12 +38,12 @@ GLYPH_2 = ["XXX",
            "X..",
            "XXX"]
 
-score_position = [
-    Position(1, 1),
-    Position(1, 19),
-    Position(25, 1),
-    Position(25, 19),
-]
+# score_position = [
+#     Position(1, 1),
+#     Position(1, 19),
+#     Position(25, 1),
+#     Position(25, 19),
+# ]
 keys = {
     pygame.K_UP: Direction.UP,
     pygame.K_DOWN: Direction.DOWN,

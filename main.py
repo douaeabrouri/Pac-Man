@@ -6,21 +6,23 @@ from src.ghosts import  GhostState
 import sys
 from src.ghosts import Blinky, Pinky, Clyde, Inky
 from src.player import Player
-from constants import WIDTH, HEIGHT, GAMES_FRAMES ,  score_position, ANGLE, FRAMES_DIR, ANIM_MS
+from constants import WIDTH, HEIGHT, GAMES_FRAMES , ANGLE, FRAMES_DIR, ANIM_MS
 from helper_function import too_close, lerp_cell, lerp_pixel
 import pygame
 from src.sounds import SoundManager
-from draw import game_over
+from draw import game_over, get_player_spawn
 
 
-def main():
+def main(config: dict):
     pygame.init()
     pygame.mixer.init()
     soundmanager = SoundManager()
     screen = pygame.display.set_mode((WIDTH, HEIGHT))
     pygame.display.set_caption("Pac-Man")
     clock = pygame.time.Clock()
-    maze = generate_maze(MAZE_W, MAZE_H, seed=42)
+
+    level = config["levels"][0]
+    maze = generate_maze(level["width"], level["height"], config["seed"])
     tiles = build_tiles(maze)
     tile_maze = TileMaze(tiles)
     th, tw = len(tiles), len(tiles[0])
@@ -83,7 +85,7 @@ def main():
         ]
         for direction, paths in GAMES_FRAMES["eaten_ghost"].items()
     }
-    player = Player(Position(11, 9))
+    player = Player(get_player_spawn(tile_maze))
     blinky = Blinky(Position(1, 1), corner=Position(1, 1))
     pinky = Pinky(Position(1, 19), corner=Position(1, 19))
     inky = Inky(Position(25, 1), corner=Position(25, 1), blinky=blinky)
@@ -165,7 +167,7 @@ def main():
                         ghost_frame[g] = (ghost_frame[g] + 1) % 2
                 player_cell = lerp_cell(player_prev, player.position, player_timer / ANIM_MS)
                 for g in ghosts:
-                    if g.state == GhostState.NORMAL and (player.position in score_position):
+                    if g.state == GhostState.NORMAL and (player.position in tile_maze.corners()):
                         edible_timer = EDIBLE_MS
                         player.add_score("pacgum")
                         for g in ghosts:
@@ -214,11 +216,21 @@ def main():
 # main()
 import sys
 from config import parser
-# if (sys.argc)
-def test():
+from pathlib import Path
+from config import validate_config
+
+def load_configuration():
     if len(sys.argv) != 2:
         print("Usage error: the project should be run as follow: python main.py config.json")
         return None
-    print(parser(sys.argv[1]))    
+    if Path(sys.argv[1]).suffix != ".json":
+        print("The file path is not a json file")
+        return None
+    configuration = parser(sys.argv[1])
+    if configuration is not None:
+        return validate_config(configuration)
 
-test()
+configuration = load_configuration()
+if configuration is not None:
+    # print(configuration)
+    main(configuration)

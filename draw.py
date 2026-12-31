@@ -8,6 +8,9 @@ from constants import (
     OPPOSITE, GLYPH_4, GLYPH_2
 )
 from mazegenerator import MazeGenerator
+from src.tilemaze import TileMaze
+from src.position import Position
+
 
 def _odd_tiles(pixels: int) -> int:
     """Largest odd number of tiles that fits in `pixels`."""
@@ -204,3 +207,22 @@ def draw_maze(screen: pygame.Surface, tiles: list[list[bool]]) -> None:
     draw_walls(screen, tiles, size, ox, oy)
     # draw_42(screen, maze, size, ox, oy)
     draw_pellets(screen, tiles, size, ox, oy)
+
+
+def get_player_spawn(tilemaze: TileMaze) -> Position:
+    cy = tilemaze.rows // 2
+    cx = tilemaze.columns // 2
+    center_pos = Position(cy, cx)
+    if not tilemaze.is_wall(center_pos):
+        return center_pos
+    max_distance = cy + cx
+    for d in range(1, max_distance + 1):
+        for dy in range(-d, d + 1):
+            dx1 = d - abs(dy)
+            dx2 = -dx1
+            center_pos = Position(cy + dy, cx + dx1)
+            if not tilemaze.is_wall(center_pos):
+                return center_pos
+            center_pos = Position(cy + dy, cx + dx2)
+            if not tilemaze.is_wall(center_pos):
+                return center_pos   

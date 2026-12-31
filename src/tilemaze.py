@@ -9,7 +9,7 @@ class TileMaze:
         self.rows = len(tiles)
         self.columns = len(tiles[0])
 
-    def is_bounds(self, position: "Position") -> bool:
+    def is_bounds(self, position: Position) -> bool:
         if hasattr(position, "row") == False:
             return
         return (
@@ -17,7 +17,7 @@ class TileMaze:
             and 0 <= position.column < self.columns
         )
 
-    def is_wall(self, position: "Position") -> bool:
+    def is_wall(self, position: Position) -> bool:
         if not self.is_bounds(position):
             return True
         return self.tiles[position.row][position.column]
@@ -25,7 +25,7 @@ class TileMaze:
 
     def can_i_move(
         self,
-        position: "Position",
+        position: Position,
         direction: Direction
     ) -> bool:
         next_position = position.move(direction)
