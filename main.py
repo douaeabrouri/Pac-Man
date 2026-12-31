@@ -211,4 +211,14 @@ def main():
     pygame.quit()
     sys.exit(0)
 
-main()
+# main()
+import sys
+from config import parser
+# if (sys.argc)
+def test():
+    if len(sys.argv) != 2:
+        print("Usage error: the project should be run as follow: python main.py config.json")
+        return None
+    print(parser(sys.argv[1]))    
+
+test()

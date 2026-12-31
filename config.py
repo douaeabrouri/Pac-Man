@@ -4,8 +4,8 @@ def parser(path: str) -> dict | None:
     try:
         with open(path, "r", encoding="utf-8") as f:
             lines = f.readlines()
-    except FileNotFoundError as e:
-        print("Config file is missing:", e)
+    except OSError as e:
+        print(f"Error: Unable to read configuration file '{path}': {e}")
         return None
     valid_lines = [
         line for line in lines
@@ -100,7 +100,7 @@ def validate_levels(config):
             if key not in level_keys:
                 level.pop(key)
     if len(config["levels"]) < 10:
-        print(f"Warning: there are only {len(config["levels"])} levels defined")
+        print(f"Warning: there are only {len(config['levels'])} levels defined")
         for k in range(len(config["levels"]) + 1, 11):
             config["levels"].append(create_default_level(k))
 
