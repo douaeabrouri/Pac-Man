@@ -1,22 +1,23 @@
 from src.direction import Direction
 from src.tilemaze import TileMaze
 from src.position import Position
-from draw import generate_maze, build_tiles, draw_maze, MAZE_H, MAZE_W
+from draw import generate_maze, build_tiles, draw_pellets, MAZE_H, MAZE_W
 from src.ghosts import  GhostState
 import sys
 from src.ghosts import Blinky, Pinky, Clyde, Inky
 from src.player import Player
-from constants import WIDTH, HEIGHT, GAMES_FRAMES , ANGLE, FRAMES_DIR, ANIM_MS
+from constants import WIDTH, HEIGHT, GAMES_FRAMES , ANGLE, FRAMES_DIR, ANIM_MS, BLACK
 from helper_function import too_close, lerp_cell, lerp_pixel
 import pygame
-from src.sounds import SoundManager
-from draw import game_over, get_player_spawn, get_level_seed
+from draw import game_over, get_player_spawn, get_level_seed, draw_walls
+from helper_function import FrameClock
+from pellets import initialize_pellets, consume_pellet
+
 
 def play_level(
     config: dict, level: dict, 
     seed: int, lives: int, 
-    score: int, screen, clock, 
-    soundmanager
+    score: int, screen, clock
     ) -> tuple[str, int, int]:
     maze = generate_maze(level["width"], level["height"], seed)
     tiles = build_tiles(maze)
@@ -89,6 +90,8 @@ def play_level(
         for direction, paths in GAMES_FRAMES["eaten_ghost"].items()
     }
     player = Player(get_player_spawn(tile_maze), score=score, lives=lives)
+    pacgums, super_pacgums = initialize_pellets(tile_maze, player.position)
+
     blinky = Blinky(maze_corners[0], corner=maze_corners[0])
     pinky = Pinky(maze_corners[1], corner=maze_corners[1])
     inky = Inky(maze_corners[2], corner=maze_corners[2], blinky=blinky)
@@ -115,6 +118,11 @@ def play_level(
     paused = False
     player_dying = False
 
+    maze_background = pygame.Surface(screen.get_size())
+    maze_background.fill(BLACK)
+    draw_walls(maze_background, tiles, size, ox, oy)
+
+    clock.reset()
     while running:
         dt = clock.tick(30)
         for event in pygame.event.get():
@@ -127,10 +135,7 @@ def play_level(
                 if event.key == pygame.K_SPACE:
                     paused = not paused
                     continue
-                #remove it when my friend does pellet consumption
-                if event.key == pygame.K_n:
-                    return ("completed", player.score, player.lives)
-                #
+
                 key = keys.get(event.key, None)
                 if key == None :
                     continue 
@@ -163,6 +168,14 @@ def play_level(
                     player_timer -= ANIM_MS
                     player_prev = player.position
                     player.step(tile_maze)
+                    if consume_pellet(player.position, pacgums):
+                        player.add_score(config["points_per_pacgum"])
+                    if consume_pellet(player.position, super_pacgums):
+                        player.add_score(config["points_per_super_pacgum"])
+                        edible_timer = EDIBLE_MS
+                        for g in ghosts:
+                            if g.state == GhostState.NORMAL:
+                                g.make_edible()
                     current_frame = (current_frame + 1) % len(player_images)
                 image = player_images[current_frame]
                 
@@ -175,15 +188,9 @@ def play_level(
                         ghost_frame[g] = (ghost_frame[g] + 1) % 2
                 player_cell = lerp_cell(player_prev, player.position, player_timer / ANIM_MS)
                 for g in ghosts:
-                    if g.state == GhostState.NORMAL and (player.position in maze_corners):
-                        edible_timer = EDIBLE_MS
-                        player.add_score("pacgum")
-                        for g in ghosts:
-                            g.make_edible()
-                        continue
                     if too_close(player_cell, lerp_cell(ghost_prev[g], g.position, min(ghost_timer[g] / g.step_ms(), 1.0))):
                         if g.state == GhostState.NORMAL:
-                            soundmanager.play("fail")
+                            # soundmanager.play("fail")
                             player_dying = True
                             player.lives -= 1
                             print(player.lives)
@@ -193,7 +200,7 @@ def play_level(
                             death_timer = 0
                             break
                         elif g.state == GhostState.EDIBLE:
-                            player.add_score("ghost")
+                            player.add_score(config["points_per_ghost"])
                             print(player.score)
                             g.get_eaten()
             if player.direction == Direction.LEFT:
@@ -203,12 +210,16 @@ def play_level(
                     image,
                     ANGLE[player.direction]
                 )
-            draw_maze(screen, tiles)
+            # draw_maze(screen, tiles)
+            screen.blit(maze_background, (0, 0))
+            draw_pellets(screen, pacgums, super_pacgums, size, ox, oy)
             if player.game_over:
-                # game_over(screen, WIDTH, HEIGHT, player.game_over)
                 game_over(screen, width, height, player.game_over)
-                # paused = True
                 return ("game_over", player.score, player.lives)
+            
+            if not pacgums and not super_pacgums:
+                return ("completed", player.score, player.lives)
+            
             screen.blit(image, lerp_pixel(player_prev, player.position, (player_timer / ANIM_MS), ox, oy, size))
             for g in ghosts:
                 frame = ghost_frame[g] % 2
@@ -223,10 +234,27 @@ def play_level(
 
     return ("quit", player.score, player.lives)
 
+
+def show_game_over(screen, clock):
+    running = True
+    width, height = screen.get_size()
+    game_over(screen, width, height, True)
+    pygame.display.flip()
+    while running:
+        clock.tick(30)
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT:
+                running = False
+            elif event.type == pygame.KEYDOWN:
+                if event.key == pygame.K_ESCAPE:
+                    running = False
+                    break
+
+
 def main(config: dict):
     pygame.init()
-    pygame.mixer.init()
-    soundmanager = SoundManager()
+    # pygame.mixer.init()
+    # soundmanager = SoundManager()
     # screen = pygame.display.set_mode((WIDTH, HEIGHT))
     desktop_w, desktop_h = pygame.display.get_desktop_sizes()[0]
 
@@ -241,18 +269,22 @@ def main(config: dict):
     )
     #end
     pygame.display.set_caption("Pac-Man")
-    clock = pygame.time.Clock()
+    clock = FrameClock()
 
     lives = config["lives"]
     score = 0
     for level in config["levels"]:
         seed = get_level_seed(config, level["level"])
-        state, score, lives = play_level(config, level, seed, lives, score, screen, clock, soundmanager)
+        state, score, lives = play_level(config, level, seed, lives, score, screen, clock)
         print(state, score, lives)
         if state == "completed":
             continue
+        if state == "game_over":
+            show_game_over(screen, clock)
         if state == "quit" or lives == 0:
             break
+    else:
+        print("victory")
     pygame.quit()
     sys.exit(0)
 

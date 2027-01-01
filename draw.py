@@ -11,6 +11,7 @@ from mazegenerator import MazeGenerator
 from src.tilemaze import TileMaze
 from src.position import Position
 import random
+from helper_function import draw_circle_pixels, draw_rect_pixels
 
 def _odd_tiles(pixels: int) -> int:
     """Largest odd number of tiles that fits in `pixels`."""
@@ -155,63 +156,69 @@ def draw_walls(screen: pygame.Surface, tiles: list[list[bool]],
                 if not tiles[y][x]:
                     continue
                 px, py = ox + x * size, oy + y * size
-                pygame.draw.rect(
-                    screen, color,
-                    (px + inset, py + inset, size - 2 * inset,
-                     size - 2 * inset), border_radius=rad)
+                # pygame.draw.rect(
+                #     screen, color,
+                #     (px + inset, py + inset, size - 2 * inset,
+                #      size - 2 * inset), border_radius=rad)
+                draw_rect_pixels(screen, color, px + inset, py + inset, 
+                                    size - 2 * inset, size - 2 * inset)
                 if wall(x + 1, y):
-                    pygame.draw.rect(
-                        screen, color,
-                        (px + size // 2, py + inset, size, size - 2 * inset))
+                    # pygame.draw.rect(
+                    #     screen, color,
+                    #     (px + size // 2, py + inset, size, size - 2 * inset))
+                    draw_rect_pixels(screen, color, px + size // 2, py + inset, size, size - 2 * inset)
                 if wall(x, y + 1):      # bridge to the bottom neighbour
-                    pygame.draw.rect(
-                        screen, color,
-                        (px + inset, py + size // 2, size - 2 * inset, size))
+                    # pygame.draw.rect(
+                    #     screen, color,
+                    #     (px + inset, py + size // 2, size - 2 * inset, size))
+                    draw_rect_pixels(screen, color, px + inset, py + size // 2, size - 2 * inset, size)
                 if inset and wall(x + 1, y) and wall(x, y + 1) \
                         and wall(x + 1, y + 1):
-                    pygame.draw.rect(
-                        screen, color,
-                        (px + size - inset, py + size - inset,
-                         2 * inset, 2 * inset))
+                    # pygame.draw.rect(
+                    #     screen, color,
+                    #     (px + size - inset, py + size - inset,
+                    #      2 * inset, 2 * inset))
+                    draw_rect_pixels(screen, color, px + size - inset, py + size - inset, 2 * inset, 2 * inset)
 
 
-def draw_pellets(screen: pygame.Surface, tiles: list[list[bool]],
+def draw_pellets(screen: pygame.Surface, pacgums: set, super_pacgums: set,
                  size: int, ox: int, oy: int) -> None:
-    """Pacgums on every corridor tile, super-pacgums in the 4 corners."""
-    th, tw = len(tiles), len(tiles[0])
-    corners = {(1, 1), (tw - 2, 1), (1, th - 2), (tw - 2, th - 2)}
-    center = (tw // 2, th // 2)
-    for y in range(th):
-        for x in range(tw):
-            if tiles[y][x]:
-                continue
-            cx = ox + x * size + size // 2
-            cy = oy + y * size + size // 2
-            if (x, y) in corners:
-                pygame.draw.circle(screen, PELLET, (cx, cy), size // 3)
-            elif (x, y) != center:
-                s = max(3, size // 6)
-                pygame.draw.rect(screen, PELLET,
-                                 (cx - s // 2, cy - s // 2, s, s))
+    """Draw the remaining pacgums and super-pacgums at their tile positions."""
+    for position in super_pacgums:
+        x = position.column
+        y = position.row
+        cx = ox + x * size + size // 2
+        cy = oy + y * size + size // 2
+
+        draw_circle_pixels(screen, PELLET, cx, cy, size // 3)
+
+    for position in pacgums:
+        x = position.column
+        y = position.row
+        cx = ox + x * size + size // 2
+        cy = oy + y * size + size // 2
+        s = max(3, size // 6)
+
+        draw_rect_pixels(screen, PELLET, cx - s // 2, cy - s // 2, s, s)
 
 
-def draw_maze(screen: pygame.Surface, tiles: list[list[bool]]) -> None:
-    """Draw the whole maze centered in the window."""
-    # tiles = build_tiles(maze)
-    th, tw = len(tiles), len(tiles[0])
-    # size = min(WIDTH // tw, HEIGHT // th)
-    # ox = (WIDTH - size * tw) // 2
-    # oy = (HEIGHT - size * th) // 2
-    width, height = screen.get_size()
+# def draw_maze(screen: pygame.Surface, tiles: list[list[bool]]) -> None:
+#     """Draw the whole maze centered in the window."""
+#     # tiles = build_tiles(maze)
+#     th, tw = len(tiles), len(tiles[0])
+#     # size = min(WIDTH // tw, HEIGHT // th)
+#     # ox = (WIDTH - size * tw) // 2
+#     # oy = (HEIGHT - size * th) // 2
+#     width, height = screen.get_size()
 
-    size = min(width // tw, height // th)
-    ox = (width - size * tw) // 2
-    oy = (height - size * th) // 2
-    #
-    screen.fill(BLACK)
-    draw_walls(screen, tiles, size, ox, oy)
-    # draw_42(screen, maze, size, ox, oy)
-    draw_pellets(screen, tiles, size, ox, oy)
+#     size = min(width // tw, height // th)
+#     ox = (width - size * tw) // 2
+#     oy = (height - size * th) // 2
+#     #
+#     screen.fill(BLACK)
+#     draw_walls(screen, tiles, size, ox, oy)
+#     # draw_42(screen, maze, size, ox, oy)
+#     draw_pellets(screen, tiles, size, ox, oy)
 
 
 def get_player_spawn(tilemaze: TileMaze) -> Position:
